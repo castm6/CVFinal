@@ -3,7 +3,7 @@
 ## Fixed decision
 Everything runs in the browser and is deployed on Netlify as a static site: no servers, no API keys. OpenCV.js does the computer vision, WebAssembly makes it fast and runs in a Web Worker, and IndexedDB keeps the scan library.
 
-Research context: [README.md](README.md). This file defines the team; the agents are not built yet.
+Research context: [README.md](README.md). This file defines the team. The agents are in `.claude/agents/` and their skills in `.claude/skills/`.
 
 ## Agents (10)
 

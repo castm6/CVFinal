@@ -21,6 +21,8 @@ Agents are in `.claude/agents/`, skills in `.claude/skills/`. Skills and ownersh
 | `qa-test-engineer` | Independently tests scan quality, storage, memory, hangs, accessibility, and the live site, and reports failures with steps to reproduce. |
 | `netlify-deploy-expert` | Ships the static site with correct file layout, headers, and caching, then verifies the live deployment. |
 
+Each agent has a name, model, and personality: see `docs/agent-brains.md`.
+
 ## How the team works
 - **The orchestrator runs experts in parallel** when their tasks are independent and touch different files. Dependent tasks run in order.
 - **Agents hand work to each other through the orchestrator.** An expert returns its report to the orchestrator, which checks it and briefs the next expert. Experts do not call or message each other.
