@@ -13,6 +13,7 @@ Upload a photo of a receipt or page, or capture one with the webcam. The app fin
 | [03-indexeddb-storage.md](03-indexeddb-storage.md) | Schema, versions, transactions, quotas |
 | [04-netlify-deployment.md](04-netlify-deployment.md) | Serving `opencv.js`, size, MIME types, caching |
 | [05-hangs-and-devtools.md](05-hangs-and-devtools.md) | Why the app can hang and how to recover |
+| [expert-roster.md](expert-roster.md) | Agent team, skills, and ownership |
 
 ## Evidence labels
 - **No label:** based on the sources linked in that section. Pages were read through a tool that returns summaries or extracts, so check exact wording at the link.
