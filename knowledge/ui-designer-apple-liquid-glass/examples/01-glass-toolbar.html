@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>glass toolbar with fallbacks</title>
+<style>
+  :root { --text: #111; --solid: #f4f4f6; --glass: rgb(244 244 246 / .82); }
+  @media (prefers-color-scheme: dark) { :root { --text: #fff; --solid: #1c1c1e; --glass: rgb(28 28 30 / .82); } }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #000, #fff); font: 17px system-ui; }
+  .toolbar { position: fixed; inset: auto 16px 16px; display: flex; gap: 12px; padding: 12px; border-radius: 28px;
+             background: var(--solid); color: var(--text); }              /* baseline: solid */
+  @supports (backdrop-filter: blur(1px)) {
+    .toolbar { background: var(--glass); backdrop-filter: blur(20px) saturate(160%); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .toolbar { background: var(--solid); backdrop-filter: none; }
+  }
+  button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; }
+  button:focus-visible { outline: 3px solid currentColor; }
+</style>
+<nav class="toolbar" aria-label="Scan actions"><button>Retake</button><button>Save</button></nav>
+<script>
+  const heights = [...document.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height);
+  window.result = heights.every((h) => h >= 44) ? 'PASS' : 'FAIL small target';
+</script>

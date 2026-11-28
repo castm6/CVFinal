@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>atomic Blob save</title>
+<script type="module">
+const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
+const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onabort = () => no(tx.error); });
+const check = (v, m) => { if (!v) throw new Error(m); };
+try {
+  const name = 'ex-blob';
+  await wait(indexedDB.deleteDatabase(name));
+  const req = indexedDB.open(name, 1);
+  req.onupgradeneeded = () => {
+    req.result.createObjectStore('scans', { keyPath: 'id' });
+    req.result.createObjectStore('history', { keyPath: 'id' });
+  };
+  const db = await wait(req);
+  const save = (scanId, historyId) => {
+    const tx = db.transaction(['scans', 'history'], 'readwrite');
+    const done = finished(tx);
+    tx.objectStore('scans').add({ id: scanId, scan: new Blob(['pixels'], { type: 'image/png' }) });
+    tx.objectStore('history').add({ id: historyId, scanId });
+    return done;
+  };
+  await save(1, 1);
+  const failed = await save(2, 1).then(() => false, () => true); // duplicate history key
+  check(failed, 'duplicate should abort');
+  const store = () => db.transaction('scans').objectStore('scans');
+  check(await wait(store().count()) === 1, 'aborted save left a scan behind');
+  const row = await wait(store().get(1));
+  check(row.scan.type === 'image/png' && await row.scan.text() === 'pixels', 'Blob changed');
+  db.close();
+  window.result = 'PASS';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

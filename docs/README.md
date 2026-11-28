@@ -35,10 +35,10 @@ All code is a **sketch that has not been run**.
 - [ ] Download `opencv.js` 4.13.0 and measure raw and compressed size. It could not be downloaded during research.
 - [ ] Check whether that file embeds the Wasm or needs a separate `.wasm` file.
 - [ ] Prove it loads and signals readiness inside a Web Worker.
-- [ ] Confirm signatures for `cvtColor`, `GaussianBlur`, `Canny`, `adaptiveThreshold`, `matFromImageData`.
+- [ ] Confirm signatures for `cvtColor`, `GaussianBlur`, `matFromImageData`, and check all calls against the pinned build.
 - [ ] After the first Netlify deploy, check response headers.
 
 ## Pages that could not be read
 - The requested 4.13.0 [tutorial root](https://docs.opencv.org/4.13.0/d5/d10/tutorial_js_root.html) failed. The [4.x root](https://docs.opencv.org/4.x/d5/d10/tutorial_js_root.html) and [4.13.0 introduction](https://docs.opencv.org/4.13.0/df/d0a/tutorial_js_intro.html) loaded.
-- The 4.13.0 image processing index failed. Dedicated OpenCV.js pages for color conversion, blur, Canny and thresholding were not retrieved.
+- The 4.13.0 image processing index failed. Dedicated OpenCV.js pages for color conversion and blur were not retrieved. Canny and thresholding were later read from 3.4.20 pages.
 - Contours and geometric transformations were read from other doc versions (5.0, 5.x, 3.4.20), noted in file 01.

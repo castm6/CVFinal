@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>worker timeout and recovery</title>
+<script type="module">
+const source = `onmessage = ({ data }) => {
+  if (data.type === 'hang') for (;;) {}
+  const bytes = new Uint8Array(data.buffer);
+  bytes[0] += 1;
+  postMessage({ id: data.id, buffer: data.buffer }, [data.buffer]);
+};`;
+const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
+let worker = new Worker(url), nextId = 0;
+function run(type, buffer, ms) {
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    const fail = (message) => { clearTimeout(timer); worker.terminate(); worker = new Worker(url); reject(new Error(message)); };
+    const timer = setTimeout(() => fail('timeout'), ms);
+    worker.onerror = (e) => fail(e.message);
+    worker.onmessage = ({ data }) => { if (data.id === id) { clearTimeout(timer); resolve(data.buffer); } };
+    worker.postMessage({ id, type, buffer }, buffer ? [buffer] : []);
+  });
+}
+try {
+  const message = await run('hang', null, 300).catch((e) => e.message);
+  if (message !== 'timeout') throw new Error('no timeout');
+  const sent = new Uint8Array([41]).buffer;
+  const pending = run('add', sent, 3000);
+  if (sent.byteLength !== 0) throw new Error('buffer was not transferred');
+  if (new Uint8Array(await pending)[0] !== 42) throw new Error('no recovery');
+  worker.terminate();
+  window.result = 'PASS';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

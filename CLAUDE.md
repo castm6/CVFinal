@@ -28,6 +28,9 @@ Agents are in `.claude/agents/`, skills in `.claude/skills/`. Skills and ownersh
 - Every handoff states what changed, what was checked with the real result, what was not tested, and what is needed next.
 - Only the orchestrator commits or pushes, and only when the user asks.
 
+## Knowledge
+Each agent has `knowledge/<agent-name>/` with `docs/` (notes with source links) and `examples/`. Agents read all of it before answering and prefer it over memory. Run the examples with `node tests/knowledge/run.cjs`. The OpenCV.js scan pipeline example has only had a syntax check.
+
 ## Running it
 Start the orchestrator as the main session:
 

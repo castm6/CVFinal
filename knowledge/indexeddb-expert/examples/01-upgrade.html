@@ -1,0 +1,30 @@
+<!doctype html><meta charset="utf-8"><title>versions and upgrades</title>
+<script type="module">
+const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
+const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onabort = () => no(tx.error); });
+const check = (v, m) => { if (!v) throw new Error(m); };
+function open(name, version) {
+  const req = indexedDB.open(name, version);
+  req.onupgradeneeded = (e) => {
+    const db = req.result;
+    if (e.oldVersion < 1) db.createObjectStore('scans', { keyPath: 'id', autoIncrement: true });
+    if (e.oldVersion < 2 && version >= 2) req.transaction.objectStore('scans').createIndex('byCreatedAt', 'createdAt');
+  };
+  return wait(req);
+}
+try {
+  const name = 'ex-upgrade';
+  await wait(indexedDB.deleteDatabase(name));
+  let db = await open(name, 1);
+  let tx = db.transaction('scans', 'readwrite');
+  tx.objectStore('scans').add({ createdAt: 2 }); tx.objectStore('scans').add({ createdAt: 1 });
+  await finished(tx); db.close();
+  db = await open(name, 2);
+  const rows = await wait(db.transaction('scans').objectStore('scans').index('byCreatedAt').getAll());
+  check(rows.length === 2 && rows[0].createdAt === 1, 'data or index wrong after upgrade');
+  db.close();
+  const error = await open(name, 1).catch((e) => e.name);
+  check(error === 'VersionError', 'expected VersionError');
+  window.result = 'PASS';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

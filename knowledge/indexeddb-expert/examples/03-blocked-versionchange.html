@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>blocked and versionchange</title>
+<script type="module">
+const wait = (req) => new Promise((ok, no) => { req.onsuccess = () => ok(req.result); req.onerror = () => no(req.error); });
+const finished = (tx) => new Promise((ok, no) => { tx.oncomplete = () => ok(); tx.onabort = () => no(tx.error); });
+const check = (v, m) => { if (!v) throw new Error(m); };
+try {
+  const name = 'ex-blocked';
+  await wait(indexedDB.deleteDatabase(name));
+  const old = await wait(indexedDB.open(name, 1));
+  const events = [];
+  old.onversionchange = () => events.push('versionchange'); // badly behaved: stays open
+  const req = indexedDB.open(name, 2);
+  req.onblocked = () => { events.push('blocked'); old.close(); }; // simulates closing the old tab
+  const db = await wait(req);
+  check(events.join() === 'versionchange,blocked' && db.version === 2, events.join());
+  db.onversionchange = () => db.close(); // well behaved: never blocks
+  let blocked = false;
+  const next = indexedDB.open(name, 3);
+  next.onblocked = () => { blocked = true; };
+  (await wait(next)).close();
+  check(!blocked, 'should not block');
+  window.result = 'PASS';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

@@ -31,8 +31,13 @@ Source: [image display (3.4)](https://docs.opencv.org/3.4/df/d24/tutorial_js_ima
 
 **[Verify]** Workers have no DOM, so send `ImageData` in, call `cv.matFromImageData`, and send pixels back rather than calling `imread`/`imshow` there.
 
-### cvtColor, GaussianBlur, Canny, adaptiveThreshold [Verify]
-No OpenCV.js reference page for these was retrieved. Expected forms:
+### Canny and adaptiveThreshold
+`cv.Canny(image, edges, threshold1, threshold2, apertureSize = 3, L2gradient = false)`, with 8-bit input. Source: [Canny (3.4.20)](https://docs.opencv.org/3.4.20/d7/de1/tutorial_js_canny.html)
+
+`cv.adaptiveThreshold(src, dst, maxValue, adaptiveMethod, thresholdType, blockSize, C)`, with 8-bit single-channel input, a binary or inverse-binary type, and an odd block size. Source: [thresholding (3.4.20)](https://docs.opencv.org/3.4.20/d7/dd0/tutorial_js_thresholding.html). The method constant below was not listed on that page: **[Verify]** it.
+
+### cvtColor and GaussianBlur [Verify]
+No OpenCV.js reference page for these two was retrieved. Expected forms, shown with the calls above:
 ```js
 cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
 cv.GaussianBlur(gray, blur, new cv.Size(5, 5), 0);

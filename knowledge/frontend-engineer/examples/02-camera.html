@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><title>camera capture and release</title>
+<video id="video" muted playsinline autoplay></video>
+<script type="module">
+const messages = { NotAllowedError: 'Camera access is off. Choose a photo instead.',
+  NotFoundError: 'No camera found. Choose a photo instead.', NotReadableError: 'The camera is busy. Close other apps and try again.' };
+async function startCamera(video) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera needs HTTPS or localhost.');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+    video.srcObject = stream;
+    await video.play();
+    return () => { stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; return stream; };
+  } catch (e) { throw new Error(messages[e.name] ?? 'The camera could not start.'); }
+}
+try {
+  const video = document.querySelector('#video');
+  const stop = await startCamera(video);
+  const canvas = Object.assign(document.createElement('canvas'), { width: video.videoWidth, height: video.videoHeight });
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const frame = canvas.width > 0;
+  const stream = stop();
+  window.result = frame && stream.getTracks().every((t) => t.readyState === 'ended') ? 'PASS' : 'FAIL';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

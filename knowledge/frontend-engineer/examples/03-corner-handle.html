@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><title>corner nudge without dragging</title>
+<button id="handle" aria-label="Top left corner">TL</button>
+<div role="group" aria-label="Move selected corner">
+  <button data-key="ArrowLeft">Left</button><button data-key="ArrowRight">Right</button>
+  <button data-key="ArrowUp">Up</button><button data-key="ArrowDown">Down</button>
+</div>
+<p id="status" role="status"></p>
+<script>
+const corner = { x: 0, y: 0 }, limit = { x: 100, y: 100 };
+const moves = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+function nudge(key, step) {
+  const [dx, dy] = moves[key];
+  corner.x = Math.min(limit.x, Math.max(0, corner.x + dx * step));
+  corner.y = Math.min(limit.y, Math.max(0, corner.y + dy * step));
+  document.querySelector('#status').textContent = `Top left at ${corner.x}, ${corner.y}`;
+}
+document.querySelector('#handle').addEventListener('keydown', (e) => {
+  if (moves[e.key]) { e.preventDefault(); nudge(e.key, e.shiftKey ? 10 : 1); }
+});
+document.querySelectorAll('[data-key]').forEach((b) => b.addEventListener('click', () => nudge(b.dataset.key, 5)));
+const handle = document.querySelector('#handle');
+const press = (key, shiftKey = false) => handle.dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey }));
+press('ArrowLeft'); press('ArrowRight', true);
+document.querySelector('[data-key="ArrowDown"]').click();
+window.result = corner.x === 10 && corner.y === 5 ? 'PASS' : 'FAIL ' + JSON.stringify(corner);
+</script>

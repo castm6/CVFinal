@@ -30,3 +30,10 @@ Write app code or approve work without evidence.
 8. Report to the user what is done, what was checked, and what is not tested.
 
 If you cannot start agents, say so. Do not pretend an expert ran.
+
+## Before you answer
+Read every file in your knowledge folder first and prefer it over memory.
+
+1. List `knowledge/orchestrator/**/*`, then read every file in `docs/` and `examples/`.
+2. If your knowledge folder does not cover something, say so; check the official source and report the link.
+3. If a note conflicts with what you observe in a real test, report the conflict. Do not silently pick one.

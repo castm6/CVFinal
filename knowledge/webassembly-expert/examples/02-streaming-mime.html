@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>streaming instantiation</title>
+<!-- Needs a server: /add.wasm sent as application/wasm and /wrong.wasm as text/plain.
+     tests/knowledge/run.cjs provides both. -->
+<script type="module">
+try {
+  const { module, instance } = await WebAssembly.instantiateStreaming(fetch('/add.wasm'));
+  if (!(module instanceof WebAssembly.Module) || instance.exports.add(2, 3) !== 5) throw new Error('bad result');
+  let rejected = false;
+  try { await WebAssembly.instantiateStreaming(fetch('/wrong.wasm')); }
+  catch (e) { rejected = e instanceof TypeError; }
+  if (!rejected) throw new Error('wrong MIME type was accepted');
+  window.result = 'PASS';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>

@@ -1,0 +1,9 @@
+{
+  "tasks": [
+    {"id": "T1", "owner": "webassembly-expert", "needs": [], "files": ["public/worker.js"], "done": "Worker reports ready; failed load shows an error."},
+    {"id": "T2", "owner": "indexeddb-expert", "needs": [], "files": ["public/db.js"], "done": "Saved Blob survives reload; upgrade keeps data."},
+    {"id": "T3", "owner": "ux-designer-apple-hig", "needs": [], "files": ["docs/design/flows.md"], "done": "Every flow lists its states."},
+    {"id": "T4", "owner": "frontend-engineer", "needs": ["T1", "T2", "T3"], "files": ["public/app.js"], "done": "Upload, scan, save, reload works."},
+    {"id": "T5", "owner": "qa-test-engineer", "needs": ["T4"], "files": ["tests/app.test.js"], "done": "Results recorded, including what was not tested."}
+  ]
+}

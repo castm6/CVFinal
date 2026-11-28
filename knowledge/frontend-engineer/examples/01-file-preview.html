@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>file input and object URLs</title>
+<label>Choose a photo <input type="file" id="file" accept="image/*"></label>
+<p id="message" role="status"></p><img id="preview" alt="Selected photo" width="120">
+<script type="module">
+const input = document.querySelector('#file'), img = document.querySelector('#preview'), message = document.querySelector('#message');
+let url = null;
+async function show(file) {
+  if (url) { URL.revokeObjectURL(url); url = null; }
+  img.removeAttribute('src');
+  if (!file || !file.type.startsWith('image/')) { message.textContent = 'Choose an image file.'; return false; }
+  url = URL.createObjectURL(file);
+  img.src = url;
+  try { await img.decode(); message.textContent = ''; return true; }
+  catch { message.textContent = "This image couldn't be opened. Try a JPEG or PNG."; return false; }
+}
+input.addEventListener('change', () => show(input.files[0]));
+try {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 4, height: 3 });
+  const png = await new Promise((ok) => canvas.toBlob(ok, 'image/png'));
+  const good = await show(new File([png], 'a.png', { type: 'image/png' }));
+  const first = url;
+  const text = await show(new File(['hi'], 'a.txt', { type: 'text/plain' }));
+  const revoked = await fetch(first).then(() => false, () => true);
+  const broken = await show(new File(['nope'], 'b.png', { type: 'image/png' }));
+  window.result = good && !text && revoked && !broken ? 'PASS' : 'FAIL';
+} catch (e) { window.result = 'FAIL ' + e.message; }
+</script>
