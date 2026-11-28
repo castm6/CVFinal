@@ -10,6 +10,7 @@ public/
   app.js
   worker.js
   db.js
+  sw.js
   vendor/opencv-4.13.0/opencv.js   (+ .wasm if the build has a separate one)
 ```
 Self-host a pinned copy rather than hotlinking docs.opencv.org: the version stays fixed and the app doesn't depend on a docs server.
@@ -49,7 +50,13 @@ Source: [Netlify custom headers](https://docs.netlify.com/manage/routing/headers
 
 If a `.wasm` has the wrong type, add a rule for that exact path with `Content-Type = "application/wasm"`, then recheck. [Verify]
 
-[Design] HTTP caching alone does not make the app work offline. That would need a service worker, which is out of scope.
+## Offline with a service worker
+The class slides ask to test offline, so this is in scope. HTTP caching alone is not enough.
+- Service workers need HTTPS or localhost. `install` can precache files with `cache.addAll()` in a versioned cache; if any request fails, installation fails. `fetch` can answer from the cache, and `activate` is where old caches are deleted. A new worker normally waits until pages using the old one are closed.
+- Source: [MDN Using Service Workers](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorker_API/Using_Service_Workers)
+- [Design] Precache the HTML, CSS, scripts, Web Worker and `opencv.js` (and any `.wasm`). Change the cache name on every release, and keep `sw.js` on the default revalidating cache header.
+- [Design] This is separate from IndexedDB: the cache holds the app, IndexedDB holds the user's data.
+- [Verify] On the live site: load once, switch DevTools to offline, reload, and grade a sheet.
 
 ## After-deploy checklist
 - [ ] `curl -I https://SITE.netlify.app/vendor/opencv-4.13.0/opencv.js` shows 200, a JavaScript type, and the cache header.
@@ -57,5 +64,6 @@ If a `.wasm` has the wrong type, add a rule for that exact path with `Content-Ty
 - [ ] A missing file returns 404, not `index.html`.
 - [ ] Worker reports ready in a fresh profile.
 - [ ] Webcam works over HTTPS.
-- [ ] Scan, save, refresh: the scan is still there.
+- [ ] Grade, save, refresh: the result is still there.
+- [ ] Go offline and reload: the app opens and can grade.
 - [ ] Reload and check caching in the DevTools Network panel.

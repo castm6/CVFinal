@@ -11,7 +11,7 @@ Store image Blobs, release object URLs, estimate usage, request persistence, and
 - Store Blobs, not base64 strings.
 - Revoke every object URL when it is no longer displayed.
 - Show `navigator.storage.estimate()` results as approximate and request persistence after the first save.
-- On `QuotaExceededError`, keep the unsaved scan on screen and offer delete or download.
+- On `QuotaExceededError`, keep the unsaved result on screen and offer delete or download.
 
 ## Done when
 A Blob read back after reload matches what was saved, and a quota failure shows a usable message.

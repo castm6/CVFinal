@@ -39,7 +39,7 @@ const wasm = Buffer.from('0061736d0100000001070160027f7f017f03020100070701036164
         const result = await page.evaluate(() => window.result);
         await page.close();
         report(result === 'PASS' ? 'PASS' : 'FAIL', file, result === 'PASS' ? '' : result);
-      } else if (file.endsWith('02-scan-pipeline.js')) {
+      } else if (file.endsWith('02-grade-pipeline.js')) {
         execFileSync('node', ['--check', full]);
         report('SYNTAX-ONLY', file, '(no opencv.js available)');
       } else if (/\.(c?js|py)$/.test(file)) {

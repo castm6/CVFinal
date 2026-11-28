@@ -52,7 +52,7 @@ function markReady() {
 onmessage = ({ data }) => {
   const { id, imageData } = data;
   try {
-    const result = scan(imageData); // uses withMats, returns {buffer, width, height}
+    const result = grade(imageData); // uses withMats, returns {buffer, width, height, scores}
     postMessage({ type: 'done', id, result }, [result.buffer]);
   } catch (err) {
     postMessage({ type: 'error', id, message: String(err) });

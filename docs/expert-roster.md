@@ -1,7 +1,7 @@
-# Expert roster: Smart Document Scanner
+# Expert roster: Bubble Sheet Grader
 
 ## Fixed decision
-Everything runs in the browser and is deployed on Netlify as a static site: no servers, no API keys. OpenCV.js does the computer vision, WebAssembly makes it fast and runs in a Web Worker, and IndexedDB keeps the scan library.
+Everything runs in the browser and is deployed on Netlify as a static site: no servers, no API keys. OpenCV.js does the computer vision, WebAssembly makes it fast and runs in a Web Worker, and IndexedDB keeps answer keys and results.
 
 Research context: [README.md](README.md). This file defines the team. The agents are in `.claude/agents/` and their skills in `.claude/skills/`.
 
@@ -11,13 +11,13 @@ Research context: [README.md](README.md). This file defines the team. The agents
 |---|---|---|---|---|
 | ORC | `orchestrator` | Orchestrator | Required | Runs the team: breaks work into tasks, assigns owners, enforces handoffs, and accepts work only with evidence. |
 | META | `meta-agent` | Meta Agent | Requested | Designs and maintains the other agents' prompts, skills, and boundaries, and fixes gaps or overlaps between them. |
-| CV | `opencv-js-expert` | OpenCV.js Expert | Required | Builds and tunes the scan pipeline: edge detection, corner finding, perspective warp, and black-and-white cleanup. |
+| CV | `opencv-js-expert` | OpenCV.js Expert | Required | Builds and tunes the grading pipeline: marker detection, perspective warp, lighting cleanup, and bubble scoring. |
 | WASM | `webassembly-expert` | WebAssembly Expert | Required | Makes OpenCV.js load and run quickly and safely in a Web Worker, with readiness, memory cleanup, and crash recovery. |
-| IDB | `indexeddb-expert` | IndexedDB Expert | Required | Builds the scan library, settings, and history so data survives refreshes and upgrades and storage errors are handled. |
-| UX | `ux-designer-apple-hig` | Wren, UX Designer (Apple HIG) | Requested | Designs the capture, adjust, save, and library flows, including every empty, loading, and error state, guided by Apple's Human Interface Guidelines. |
+| IDB | `indexeddb-expert` | IndexedDB Expert | Required | Stores answer keys, graded results, and settings so data survives refreshes and upgrades and storage errors are handled. |
+| UX | `ux-designer-apple-hig` | Wren, UX Designer (Apple HIG) | Requested | Designs the answer key, capture, review, save, and results flows, including every empty, loading, and error state, guided by Apple's Human Interface Guidelines. |
 | UI | `ui-designer-apple-liquid-glass` | Sable, UI Designer (Apple Liquid Glass) | Requested | Turns Wren's flows into a Liquid Glass-inspired visual system and components that stay readable and fast on the web. |
-| FE | `frontend-engineer` | Frontend Engineer | Added | Builds the app shell, upload and webcam input, corner editor, and library screens, and connects them to the worker and database. |
-| QA | `qa-test-engineer` | QA and Test Engineer | Added | Independently tests scan quality, storage, memory, hangs, accessibility, and the live site, and reports failures with steps to reproduce. |
+| FE | `frontend-engineer` | Frontend Engineer | Added | Builds the app shell, answer key and results screens, upload and webcam input, marker editor, and printable sheet, and connects them to the worker and database. |
+| QA | `qa-test-engineer` | QA and Test Engineer | Added | Independently tests grading accuracy, storage, memory, hangs, accessibility, and the live site, and reports failures with steps to reproduce. |
 | OPS | `netlify-deploy-expert` | Netlify Deploy Expert | Added | Ships the static site with correct file layout, headers, and caching, then verifies the live deployment. |
 
 ## Skills
@@ -37,12 +37,12 @@ A shared skill means one common definition. It does not mean shared ownership of
 
 | Skill | Definition | Shared by |
 |---|---|---|
-| `opencv-pipeline` | Use grayscale, blur, Canny, contours, polygon approximation, and adaptive thresholding, and tune them on real photos. | CV (only) |
+| `opencv-pipeline` | Find the sheet markers, even out lighting, score bubbles, and tune thresholds on real photos. | CV (only) |
 | `perspective-geometry` | Order corners, map coordinates between image sizes, choose output size, and warp. | CV, FE |
 | `mat-memory-safety` | Delete every Mat and MatVector on all code paths and check that memory levels off. | CV, WASM, QA |
 | `wasm-loading` | Load opencv.js and any .wasm file, detect readiness, and handle load failure. | CV, WASM, OPS |
 | `web-worker-messaging` | Use typed messages, transferable buffers, job ids, timeouts, and worker restart. | CV, WASM, FE, QA |
-| `performance-profiling` | Measure load time, scan time, and memory on slow devices, and set budgets. | CV, WASM, QA |
+| `performance-profiling` | Measure load time, grading time, and memory on slow devices, and set budgets. | CV, WASM, QA |
 
 ### Data
 
@@ -60,7 +60,7 @@ A shared skill means one common definition. It does not mean shared ownership of
 | `apple-hig` | Apply Human Interface Guidelines principles for clarity, feedback, touch targets, and familiar patterns, adapted to the web. | UX, UI |
 | `liquid-glass-ui` | Create layered translucent surfaces with CSS, with solid fallbacks and readable contrast. | UI, FE |
 | `design-system` | Define color, type, spacing, motion, and component states, including dark mode. | UI, FE |
-| `accessibility` | Support keyboard and screen readers, contrast, reduced motion and transparency, and a non-drag way to move corners. | UX, UI, FE, QA |
+| `accessibility` | Support keyboard and screen readers, contrast, reduced motion and transparency, and a non-drag way to place markers. | UX, UI, FE, QA |
 
 ### Build, test, and deploy
 
@@ -124,7 +124,7 @@ To keep shared skills from causing overlapping work:
 |---|---|---|
 | Plan, task board, final acceptance | ORC | user |
 | Agent definitions and skills | META | ORC |
-| Scan pipeline | CV | QA |
+| Grading pipeline | CV | QA |
 | Worker, loading, recovery | WASM | QA |
 | Database module | IDB | QA |
 | Flows, states, interface wording | UX | QA |
@@ -146,5 +146,5 @@ To keep shared skills from causing overlapping work:
 
 ## Roles left out
 - **Backend, API, cloud database, authentication, DevOps/server:** there is no server or account system.
-- **Machine learning engineer:** the planned pipeline uses classic image processing, with no model training.
-- **Separate performance, accessibility, security, and documentation agents:** at this size, performance and accessibility are shared skills, privacy is covered by `static-browser-only`, and each owner documents their own work. Security has no dedicated reviewer; add one if the app starts loading third-party scripts or handling data beyond the local library.
+- **Machine learning engineer:** the planned grader uses classic image processing, with no model training.
+- **Separate performance, accessibility, security, and documentation agents:** at this size, performance and accessibility are shared skills, privacy is covered by `static-browser-only`, and each owner documents their own work. Security has no dedicated reviewer; add one if the app starts loading third-party scripts or handling data beyond what stays in the browser. Student names and grades are personal data: keep them on the device.

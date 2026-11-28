@@ -10,7 +10,7 @@ Check the deployed URL: headers, worker readiness, webcam over HTTPS, and persis
 ## How
 - Use a fresh browser profile.
 - Check status, `Content-Type`, and cache headers for the page, scripts, and any `.wasm`.
-- Run: worker ready, upload, scan, save, refresh, scan still present.
+- Run: worker ready, create a key, upload, grade, save, refresh, result still present, then reload offline.
 - Check webcam over HTTPS on a real device, or report it as not tested.
 
 ## Done when

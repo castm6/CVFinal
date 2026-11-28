@@ -9,7 +9,7 @@ Keep everything client-side on a static host: no servers, no API keys, and no up
 
 ## How
 - No servers, serverless functions, API keys, accounts, or cloud storage.
-- User images and scans never leave the device. No analytics that send image or document data.
+- Photos, names, answer keys, and grades never leave the device. No analytics that send any of them.
 - Self-host runtime dependencies from the site itself and pin their versions.
 - If a requirement seems to need a server, stop and report it to the orchestrator.
 

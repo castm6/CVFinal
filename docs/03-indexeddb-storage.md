@@ -9,11 +9,14 @@ Because it is per origin, localhost, Netlify preview URLs, and the production UR
 ## Schema [Design]
 | Store | Key | Fields |
 |---|---|---|
-| `scans` | `id` (auto-increment) | `name`, `createdAt`, `width`, `height`, `corners`, `settings`, `scan` (PNG Blob), `original` (JPEG Blob, optional), `thumb` (Blob); index `byCreatedAt` |
+| `answerKeys` | `id` (auto-increment) | `name`, `answers`, `createdAt`, `updatedAt`; index `byName` |
+| `results` | `id` (auto-increment) | `keyId`, `keySnapshot`, `studentName`, `createdAt`, `detected`, `corrections`, `darkness`, `threshold`, `score`, `total`, `ms`, `original` (JPEG Blob), `sheet` (flattened PNG Blob); indexes `byCreatedAt`, `byKey` |
 | `settings` | `key` | `value` |
-| `history` | `id` (auto-increment) | `scanId`, `action`, `at`; index `byAt` |
+| `history` | `id` (auto-increment) | `resultId`, `action`, `at`; index `byAt` |
 
-Store Blobs, not base64 strings. Release preview URLs with `URL.revokeObjectURL`.
+`keySnapshot` copies the answers used for grading, so editing or deleting a key does not silently change old grades. Store Blobs, not base64 strings. Release preview URLs with `URL.revokeObjectURL`.
+
+**Reset app data:** confirm first and say it is permanent, then clear all four stores in one transaction. **Export:** offer a CSV of scores and a JSON file of keys and results.
 
 ## Versions and upgrades
 - `onupgradeneeded` fires for a new database or a higher version. Create or change stores and indexes only there.
@@ -28,12 +31,15 @@ Sources: [MDN Using IndexedDB](https://developer.mozilla.org/docs/IndexedDB/Usin
 // sketch, not run
 function openDB(onBlocked) {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open('doc-scanner', 1);
+    const req = indexedDB.open('bubble-grader', 1);
     req.onupgradeneeded = (e) => {
       const db = req.result;
       if (e.oldVersion < 1) {
-        db.createObjectStore('scans', { keyPath: 'id', autoIncrement: true })
-          .createIndex('byCreatedAt', 'createdAt');
+        db.createObjectStore('answerKeys', { keyPath: 'id', autoIncrement: true })
+          .createIndex('byName', 'name');
+        const results = db.createObjectStore('results', { keyPath: 'id', autoIncrement: true });
+        results.createIndex('byCreatedAt', 'createdAt');
+        results.createIndex('byKey', 'keyId');
         db.createObjectStore('settings', { keyPath: 'key' });
         db.createObjectStore('history', { keyPath: 'id', autoIncrement: true })
           .createIndex('byAt', 'at');
@@ -61,14 +67,14 @@ A `blocked` request is still pending: it can continue once the other connections
 Source: [MDN Using IndexedDB](https://developer.mozilla.org/docs/IndexedDB/Using_IndexedDB)
 
 ```js
-function saveScan(db, record) {
+function saveResult(db, record) {
   return new Promise((resolve, reject) => {
-    const tx = db.transaction(['scans', 'history'], 'readwrite');
+    const tx = db.transaction(['results', 'history'], 'readwrite');
     let id;
-    const add = tx.objectStore('scans').add(record);
+    const add = tx.objectStore('results').add(record);
     add.onsuccess = () => {
       id = add.result;
-      tx.objectStore('history').add({ scanId: id, action: 'created', at: Date.now() });
+      tx.objectStore('history').add({ resultId: id, action: 'created', at: Date.now() });
     };
     tx.oncomplete = () => resolve(id);          // report "saved" only here
     tx.onabort = () => reject(tx.error);        // includes quota failures
@@ -94,4 +100,4 @@ Per MDN (these are limits, not guaranteed free space):
 
 Source: [MDN storage quotas and eviction](https://developer.mozilla.org/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria)
 
-[Design] Request persistence after the first save, show usage in the library, handle quota errors with a "delete or export scans" message, and provide a download/export button. A refresh keeps the data, but IndexedDB is not a permanent backup.
+[Design] Request persistence after the first save, show usage on the results screen, handle quota errors with a "delete or export results" message, and provide a download/export button. A refresh keeps the data, but IndexedDB is not a permanent backup.

@@ -10,8 +10,8 @@ Map each task and its empty, loading, success, error, and recovery states, inclu
 ## How
 - For each task list the empty, loading, success, error, and recovery states.
 - Every wait has a way out; every error says what happened and what to do next.
-- Confirm before deleting scans and say that deletion is permanent.
-- Always offer manual corners and file upload as fallbacks.
+- Confirm before deleting answer keys or results, and before Reset app data, and say that deletion is permanent.
+- Always offer manual marker placement or a retake, and file upload, as fallbacks.
 
 ## Done when
 No reachable state is a dead end.

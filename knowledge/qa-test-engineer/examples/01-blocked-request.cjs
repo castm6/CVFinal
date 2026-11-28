@@ -5,7 +5,7 @@ const page_html = `<p id="s" role="status">Loading</p><button id="r" hidden>Retr
 function load() { r.hidden = true; s.textContent = 'Loading';
   const el = document.createElement('script'); el.src = '/opencv.js';
   el.onload = () => { s.textContent = 'Loaded'; };
-  el.onerror = () => { el.remove(); s.textContent = 'Could not load the scanner'; r.hidden = false; };
+  el.onerror = () => { el.remove(); s.textContent = 'Could not load the grader'; r.hidden = false; };
   document.head.append(el); }
 r.onclick = load; load();</script>`;
 (async () => {
@@ -18,7 +18,7 @@ r.onclick = load; load();</script>`;
     await page.route('**/opencv.js', (route) => block ? route.abort() : route.fulfill({ contentType: 'text/javascript', body: '' }));
     await page.goto('http://app.test/');
     await page.getByRole('button', { name: 'Retry' }).waitFor();
-    assert.strictEqual(await page.locator('#s').textContent(), 'Could not load the scanner');
+    assert.strictEqual(await page.locator('#s').textContent(), 'Could not load the grader');
     block = false;
     await page.getByRole('button', { name: 'Retry' }).click();
     await page.getByText('Loaded', { exact: true }).waitFor();

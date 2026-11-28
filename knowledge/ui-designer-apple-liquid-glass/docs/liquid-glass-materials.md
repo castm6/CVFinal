@@ -12,4 +12,4 @@ Notes are paraphrased from the source (read 2026-11-27 through a tool that retur
 - Appearance can change with reduced transparency and increased contrast settings.
 
 ## For this project [Design]
-- The scanned page is content: never frost it.
+- The answer sheet image is content: never frost it.

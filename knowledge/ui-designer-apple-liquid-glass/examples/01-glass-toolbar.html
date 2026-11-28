@@ -15,7 +15,7 @@
   button { flex: 1; min-height: 44px; border: 0; border-radius: 22px; background: transparent; color: inherit; font: inherit; }
   button:focus-visible { outline: 3px solid currentColor; }
 </style>
-<nav class="toolbar" aria-label="Scan actions"><button>Retake</button><button>Save</button></nav>
+<nav class="toolbar" aria-label="Grading actions"><button>Retake</button><button>Save</button></nav>
 <script>
   const heights = [...document.querySelectorAll('button')].map((b) => b.getBoundingClientRect().height);
   window.result = heights.every((h) => h >= 44) ? 'PASS' : 'FAIL small target';

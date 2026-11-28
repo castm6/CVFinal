@@ -1,6 +1,6 @@
 # Delete confirmation (good example, [Design])
-- **Title:** Delete "Grocery receipt"?
-- **Text:** This scan is only stored in this browser. You can't undo this.
+- **Title:** Delete "Quiz 3, period 2"?
+- **Text:** This result is only stored in this browser. You can't undo this.
 - **Buttons:** Cancel, Delete (destructive style)
 
 Avoid: title "Are you sure?" with buttons "Yes" and "OK".

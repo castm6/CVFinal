@@ -8,24 +8,24 @@ try {
   await wait(indexedDB.deleteDatabase(name));
   const req = indexedDB.open(name, 1);
   req.onupgradeneeded = () => {
-    req.result.createObjectStore('scans', { keyPath: 'id' });
+    req.result.createObjectStore('results', { keyPath: 'id' });
     req.result.createObjectStore('history', { keyPath: 'id' });
   };
   const db = await wait(req);
-  const save = (scanId, historyId) => {
-    const tx = db.transaction(['scans', 'history'], 'readwrite');
+  const save = (resultId, historyId) => {
+    const tx = db.transaction(['results', 'history'], 'readwrite');
     const done = finished(tx);
-    tx.objectStore('scans').add({ id: scanId, scan: new Blob(['pixels'], { type: 'image/png' }) });
-    tx.objectStore('history').add({ id: historyId, scanId });
+    tx.objectStore('results').add({ id: resultId, sheet: new Blob(['pixels'], { type: 'image/png' }) });
+    tx.objectStore('history').add({ id: historyId, resultId });
     return done;
   };
   await save(1, 1);
   const failed = await save(2, 1).then(() => false, () => true); // duplicate history key
   check(failed, 'duplicate should abort');
-  const store = () => db.transaction('scans').objectStore('scans');
-  check(await wait(store().count()) === 1, 'aborted save left a scan behind');
+  const store = () => db.transaction('results').objectStore('results');
+  check(await wait(store().count()) === 1, 'aborted save left a result behind');
   const row = await wait(store().get(1));
-  check(row.scan.type === 'image/png' && await row.scan.text() === 'pixels', 'Blob changed');
+  check(row.sheet.type === 'image/png' && await row.sheet.text() === 'pixels', 'Blob changed');
   db.close();
   window.result = 'PASS';
 } catch (e) { window.result = 'FAIL ' + e.message; }

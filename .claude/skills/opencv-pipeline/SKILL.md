@@ -1,16 +1,17 @@
 ---
 name: opencv-pipeline
-description: "Use grayscale, blur, Canny, contours, polygon approximation, and adaptive thresholding, and tune them on real photos. Use when building or tuning detection and cleanup."
+description: "Find the sheet markers, even out lighting, score bubbles, and tune thresholds on real photos. Use when building or tuning detection and cleanup."
 ---
 
 # opencv-pipeline
 
-Use grayscale, blur, Canny, contours, polygon approximation, and adaptive thresholding, and tune them on real photos.
+Find the sheet markers, even out lighting, score bubbles, and tune thresholds on real photos.
 
 ## How
-- Start from the pipeline in `docs/01-opencv-js-pipeline.md`; its parameter values are starting points.
-- Detect on a downscaled copy; warp the full-size working image.
-- Accept only convex four-point contours above a minimum area; otherwise return `found: false` so the app offers manual corners.
+- Start from `docs/00-use-case.md` (layout and rules) and the pipeline in `docs/01-opencv-js-pipeline.md`; values are starting points.
+- Accept only solid, convex, roughly square markers; otherwise return `found: false` so the app offers a retake or manual placement.
+- Score darkness against nearby paper. Do not score from a small-block adaptive threshold: it hollows out filled bubbles.
+- Never turn a doubtful mark into blank or an answer silently; return `unclear`.
 - Tune on a fixed set of sample photos and record the parameters and results before and after.
 - Confirm each function signature against the pinned build.
 

@@ -10,7 +10,7 @@ Use Console, Network, Sources, and Application to diagnose hangs and inspect or 
 ## How
 - Check Console, then Network, then Sources (pause and switch between page and worker threads), then Application.
 - Application, IndexedDB shows databases and records; refresh because the view is not live.
-- Warn before Delete database or Clear site data: saved scans are lost.
+- Warn before Delete database or Clear site data: saved answer keys and results are lost.
 - Follow `docs/05-hangs-and-devtools.md`, least destructive step first.
 
 ## Done when

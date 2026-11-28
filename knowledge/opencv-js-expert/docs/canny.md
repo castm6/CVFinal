@@ -10,4 +10,4 @@ Notes are paraphrased from the source (read 2026-11-27 through a tool that retur
 - The two thresholds drive hysteresis.
 
 ## For this project [Design]
-- Start at 75 and 200 and tune on samples.
+- Not in the current grading pipeline, which finds solid markers. Keep as a reference for a page-edge fallback.
