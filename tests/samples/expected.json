@@ -1,0 +1,212 @@
+{
+ "01-clean-dark": {
+  "expected": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D"
+  ]
+ },
+ "02-blank-double-unclear": {
+  "expected": [
+   "B",
+   "C",
+   "D",
+   "blank",
+   "B",
+   "C",
+   "D",
+   "double",
+   "B",
+   "C",
+   "D",
+   "unclear",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A"
+  ]
+ },
+ "03-rotated-90": {
+  "expected": [
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B"
+  ],
+  "rotation": 90
+ },
+ "04-rotated-180": {
+  "expected": [
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B"
+  ],
+  "rotation": 180
+ },
+ "05-rotated-270": {
+  "expected": [
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B"
+  ],
+  "rotation": 270
+ },
+ "06-tilted-20deg": {
+  "expected": [
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B"
+  ]
+ },
+ "07-steep-angle-shadow": {
+  "expected": [
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C"
+  ]
+ },
+ "08-medium-grey-marks": {
+  "expected": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D",
+   "A",
+   "B",
+   "C",
+   "D"
+  ]
+ },
+ "09-missing-marker": {
+  "reject": "markers_not_found"
+ },
+ "10-no-orientation-bar": {
+  "reject": "orientation_failed"
+ },
+ "11-mirrored": {
+  "reject": "orientation_failed"
+ },
+ "12-junk-noise": {
+  "reject": "markers_not_found"
+ },
+ "13-blank-page": {
+  "reject": "markers_not_found"
+ }
+}

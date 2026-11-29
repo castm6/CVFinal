@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bubble Sheet Grader</title>
+<link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+  <strong>Bubble Sheet Grader</strong>
+  <a href="#grade">Grade</a><a href="#keys">Answer keys</a><a href="#results">Results</a>
+  <a href="sheet.html">Print sheet</a><a href="how-it-works.html">How it works</a><a href="resources.html">Resources</a>
+</nav>
+<main>
+  <div id="engine" class="status" role="status">Getting the grader ready…</div>
+  <button id="engineRetry" hidden>Retry</button>
+  <p id="appMessage" class="message bad" role="alert"></p>
+
+  <section id="view-grade" data-view="grade">
+    <h1 tabindex="-1">Grade a sheet</h1>
+    <div class="card">
+      <h2>1. Choose an answer key</h2>
+      <div class="row"><label for="keySelect">Answer key</label><select id="keySelect"></select><a href="#keys">Create or edit keys</a></div>
+      <h2>2. Add a photo</h2>
+      <p class="muted">Show all four black squares. The photo stays on this device.</p>
+      <div class="row">
+        <input id="fileInput" type="file" accept="image/*" hidden>
+        <button id="fileButton" type="button">Upload photo</button>
+        <button id="cameraButton" type="button">Use camera</button>
+      </div>
+      <div id="camera" hidden>
+        <div class="stage"><video id="video" playsinline muted aria-label="Camera preview"></video></div>
+        <div class="row"><button id="snap" class="primary" disabled>Take photo</button><button id="cameraCancel">Cancel</button></div>
+      </div>
+      <p id="inputMessage" class="message bad" role="alert"></p>
+      <div id="photoArea" hidden>
+        <div class="stage" id="photoStage"><canvas id="photo" role="img" aria-label="Your photo"></canvas><div id="handles"></div></div>
+        <p id="markerHelp" class="muted" hidden>Move each handle to the centre of one black square: drag it, or select it and then tap the photo, or use the arrow keys (Shift moves faster).</p>
+        <div class="row">
+          <button id="gradeButton" class="primary" disabled>Grade</button>
+          <button id="manualButton">Place markers myself</button>
+          <button id="autoButton" hidden>Find markers automatically</button>
+        </div>
+        <p id="gradeMessage" class="message" role="status"></p>
+      </div>
+    </div>
+
+    <div id="review" class="card" hidden>
+      <h2 id="reviewTitle" tabindex="-1">3. Check and save</h2>
+      <div><span id="score" class="score" aria-live="polite"></span></div>
+      <p id="timing" class="muted"></p>
+      <p id="reviewStatus" class="message" role="status"></p>
+      <div class="row">
+        <label for="threshold">Fill threshold <output id="thresholdValue"></output></label>
+        <input id="threshold" type="range" aria-describedby="thresholdHelp">
+        <button id="thresholdReset">Reset to 40%</button>
+      </div>
+      <p id="thresholdHelp" class="muted">How dark a bubble must be to count. Lighter marks above 15% are marked unclear. Your corrections are kept when you move this.</p>
+      <div class="stage"><canvas id="sheetCanvas" role="img" aria-label="Flattened sheet. The list below gives every answer."></canvas></div>
+      <p class="muted">On the sheet: a solid ring marks a correct answer, a cross marks a wrong one, a dashed box needs a look.</p>
+      <ol id="answers" class="answers"></ol>
+      <div class="row"><label for="studentName">Student or sheet name</label><input id="studentName" type="text" maxlength="80" autocomplete="off"></div>
+      <div class="row"><button id="saveButton" class="primary">Save result</button></div>
+      <p id="saveMessage" class="message" role="status"></p>
+    </div>
+  </section>
+
+  <section id="view-keys" data-view="keys" hidden>
+    <h1 tabindex="-1">Answer keys</h1>
+    <div class="card"><ul id="keyList" class="list"></ul><button id="newKey">New answer key</button></div>
+    <form id="keyForm" class="card" hidden novalidate>
+      <h2 id="keyFormTitle">New answer key</h2>
+      <div class="row"><label for="keyName">Name</label><input id="keyName" type="text" maxlength="80" autocomplete="off"></div>
+      <div id="keyGrid" class="keygrid"></div>
+      <div class="row"><button class="primary" type="submit">Save key</button><button type="button" id="keyCancel">Cancel</button></div>
+      <p id="keyMessage" class="message bad" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="view-results" data-view="results" hidden>
+    <h1 tabindex="-1">Results</h1>
+    <div class="card">
+      <div class="row"><button id="exportCsv">Export CSV</button><button id="exportJson">Export JSON</button></div>
+      <p class="muted">Exports include names, keys and scores, but not photos.</p>
+      <ul id="resultList" class="list"></ul>
+      <p id="usage" class="muted"></p>
+    </div>
+    <div class="card">
+      <h2>Reset app data</h2>
+      <p>Permanently erases every answer key, result and setting in this browser.</p>
+      <button id="resetButton" class="danger">Reset app data</button>
+    </div>
+  </section>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2><p id="confirmText"></p>
+  <form method="dialog" class="row"><button value="cancel" autofocus>Cancel</button><button id="confirmYes" value="yes" class="danger"></button></form>
+</dialog>
+<script src="vision/layout.js"></script>
+<script src="vision/classify.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

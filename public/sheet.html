@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Printable answer sheet</title>
+<link rel="stylesheet" href="styles/app.css">
+<style>
+  #sheet { display:block; width:100%; max-width:8.5in; margin:0 auto; background:#fff; }
+  @page { size: letter; margin: 0; }
+  @media print { .noprint { display:none !important; } body { background:#fff; } main { max-width:none; padding:0; margin:0; } #sheet { width:8.5in; height:11in; max-width:none; } * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+</style></head>
+<body>
+<nav class="bar noprint" aria-label="Main"><strong>Printable answer sheet</strong><a href="index.html">Back to the app</a></nav>
+<main>
+  <div class="card noprint"><p>Print on US Letter at <strong>100% scale</strong> (not “fit to page”). All four black squares and the bar must print. Fill bubbles completely with a dark pen or pencil, and keep all four squares in your photo.</p><button id="print" class="primary">Print</button></div>
+  <svg id="sheet" viewBox="0 0 850 1100" role="img" aria-label="Blank 20 question answer sheet"></svg>
+</main>
+<script src="vision/layout.js"></script>
+<script>
+  const L = SheetLayout, svg = document.getElementById('sheet');
+  const add = (tag, attrs, text) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text !== undefined) n.textContent = text; svg.append(n); };
+  add('rect', { x: 0, y: 0, width: L.width, height: L.height, fill: '#fff' });
+  for (const m of L.markers) add('rect', { x: m.x - L.markerSize / 2, y: m.y - L.markerSize / 2, width: L.markerSize, height: L.markerSize, fill: '#000' });
+  add('rect', { ...L.orientationBar, fill: '#000' });
+  const text = (x, y, anchor, value, size = L.labelFontSize) => add('text', { x, y, 'text-anchor': anchor, 'dominant-baseline': 'middle', 'font-family': 'Arial, sans-serif', 'font-size': size, fill: '#000' }, value);
+  L.choices.forEach((c, i) => text(L.choiceLabel(i).x, L.choiceLabel(i).y, 'middle', c));
+  for (let q = 0; q < L.questions; q++) {
+    text(L.questionLabel(q).x, L.questionLabel(q).y, 'end', q + 1);
+    L.choices.forEach((_, c) => add('circle', { ...(({ x, y }) => ({ cx: x, cy: y }))(L.bubble(q, c)), r: L.bubbleRadius, fill: 'none', stroke: '#000', 'stroke-width': 2 }));
+  }
+  text(425, 105, 'middle', 'Name: ______________________', 20);
+  document.getElementById('print').addEventListener('click', () => print());
+</script>
+</body></html>

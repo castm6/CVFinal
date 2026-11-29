@@ -1,9 +1,37 @@
 # CVFinal: Bubble Sheet Grader
 
-Computer vision final project: photograph a multiple-choice answer sheet and get it graded in the browser, using OpenCV.js (WebAssembly) and IndexedDB, on Netlify as a static site.
+Photograph a multiple-choice answer sheet and get it graded in the browser, with OpenCV.js (OpenCV compiled to WebAssembly) in a Web Worker, IndexedDB storage, and offline support. It is a static site: no server code and no API keys, and photos never leave the device.
 
-**Status:** planning and agent team are set up. The app is not built yet.
+**Status:** built and tested locally on computer-generated images. **Not yet deployed to Netlify or tested on real photos.**
 
-- Plan: [docs/00-use-case.md](docs/00-use-case.md)
-- Research: [docs/README.md](docs/README.md)
-- Agent team: [CLAUDE.md](CLAUDE.md)
+## Use it
+1. Create an answer key (20 questions, A to D).
+2. Print the answer sheet at 100% on US Letter and fill it in.
+3. Upload a photo or use the camera, then grade.
+4. Review flagged answers, enter a name and save. Export scores as CSV or JSON.
+
+Only this app's sheet is supported.
+
+## Run locally
+`python3 -m http.server 8000 -d public`, then open http://localhost:8000. Opening the file directly will not work.
+
+## Deploy
+Import this repo into Netlify, leave the build command empty, and publish `public`. Details and checks: [docs/release.md](docs/release.md).
+
+## Tests
+`python3 tests/make_samples.py`, `node tests/vision.test.cjs`, `node tests/app.test.cjs` (need Node, Playwright with Chromium, and Python with OpenCV). Results and limits: [docs/test-report.md](docs/test-report.md). On computer-generated samples, 160 of 160 answers matched after one fix. This is not accuracy on real photos.
+
+## Who did what
+| Who | What |
+|---|---|
+| Student | Chose the use case and directed the work |
+| Main AI session (before the build) | Research, team of 10 agents, 25 skills, knowledge folders, switch to the grader |
+| `orchestrator`, run as a separate agent | Build plan and module contracts, then stopped by a usage limit |
+| Main AI session (build) | All app code, tests and docs, following the expert roles in one session |
+
+**The other experts did not run as separate agents during the build, and QA was not independent.** Log: [docs/handoff-log.md](docs/handoff-log.md).
+
+## Docs
+[Plan](docs/00-use-case.md) · [Research](docs/README.md) · [Agent team](CLAUDE.md)
+
+`opencv.js` is OpenCV 4.13.0, unmodified: [notice](public/vendor/opencv-4.13.0/NOTICE.md).

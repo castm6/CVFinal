@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>How it works</title><link rel="stylesheet" href="styles/app.css"></head>
+<body><nav class="bar" aria-label="Main"><strong>How it works</strong><a href="index.html">Back to the app</a></nav>
+<main><h1>How it works</h1>
+<div class="card"><p>Everything happens on your device. There is no server doing the work and no account. The hosting service only sends the app's files.</p></div>
+<div class="card"><h2>The computer vision (OpenCV.js)</h2><ol>
+<li><strong>Grayscale:</strong> colour is removed (<code>cvtColor</code>).</li>
+<li><strong>Find dark shapes:</strong> an inverse adaptive threshold copes with uneven light (<code>adaptiveThreshold</code>).</li>
+<li><strong>Find the four squares:</strong> outlines are traced and simplified; only solid, convex, square-like shapes count (<code>findContours</code>, <code>approxPolyDP</code>). If in doubt, there is no grade.</li>
+<li><strong>Flatten:</strong> a perspective warp turns the four square centres into a straight 850 × 1100 sheet (<code>getPerspectiveTransform</code>, <code>warpPerspective</code>).</li>
+<li><strong>Which way up:</strong> all four rotations are tried; only one may have the bar beside the top-left square.</li>
+<li><strong>Remove shadows:</strong> the brightness of the nearby paper is estimated (<code>dilate</code>, <code>blur</code>).</li>
+<li><strong>Score bubbles:</strong> each circle's darkness is compared with that paper (<code>mean</code> with a circular mask).</li>
+<li><strong>Decide:</strong> plain JavaScript labels each question answered, blank, double or unclear. You review unclear ones.</li></ol></div>
+<div class="card"><h2>WebAssembly and the Web Worker</h2><p>OpenCV is C++ compiled to WebAssembly and packaged in <code>opencv.js</code>. It loads once in a Web Worker, so the page stays responsive. Each OpenCV object is deleted after use. If a job takes too long, the app shuts the worker down and starts a new one.</p></div>
+<div class="card"><h2>Storage and offline</h2><p>Answer keys, results and images are kept in IndexedDB in this browser. A service worker keeps a copy of the app so it can reopen offline after the first full load. Clearing browser data erases your results, so export what you need.</p></div>
+<div class="card"><h2>Limits</h2><p>Only the sheet from this app works. Grading has been tested on computer-drawn images; check results from real photos carefully.</p></div>
+</main></body></html>

@@ -1,0 +1,9 @@
+# Static site: no build command, no server functions.
+[build]
+  publish = "public"
+
+# Long caching only for the versioned folder. A changed opencv.js needs a new folder name.
+[[headers]]
+  for = "/vendor/opencv-4.13.0/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
