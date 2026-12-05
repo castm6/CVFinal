@@ -18,3 +18,11 @@ Screenshots reviewed: desktop light, phone dark, printable sheet. This found the
 
 ## Not tested
 Netlify deployment and headers; real printed photos, pencil, erasures, glare, creases or hard shadows; a real webcam; real phones; other browsers; screen readers; automated accessibility scan; contrast measurements; mouse or touch **dragging** of marker handles; a real full disk; the on-screen "close other tabs" blocked message; EXIF-rotated and HEIC files.
+
+
+## Update 2026-12-04: first real phone photo
+The student graded one printed sheet from a phone on the live Netlify site. **Automatic marker finding failed (cause unknown; the original photo was not available), so the markers were placed by hand.** Then 18 of 20 rows came out "unclear", and the threshold slider did not help.
+- **Cause found from screenshots:** the filled bubbles read 0.49 to 0.75, but empty bubbles read 0.14 to 0.18 because the printed outlines leaked in (hand-placed markers were slightly off the squares). The "unclear" floor was a fixed 0.15.
+- **Fixes:** hand-placed points now snap to the nearest solid square; the unclear floor is the larger of 0.15 and the sheet's median reading plus 0.12.
+- **Checks after the fix:** `tests/real-photo.test.cjs` (readings measured from that photo's screenshot, so this is a regression check on one photo, not accuracy): 20 of 20 answered, none unclear; the old rule fails it. `tests/vision.test.cjs`: 160 of 160 as before, and 4 sloppy-placement cases (points about 25 px off) 20 of 20 with snapping. `tests/app.test.cjs` passed on two clean runs after an earlier overlapping run failed 3 checks.
+- **Still unknown:** why automatic marker finding failed on the real photo, whether the fix works on a new real photo, and how lighter pencil marks behave.

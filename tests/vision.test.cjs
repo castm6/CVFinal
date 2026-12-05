@@ -49,11 +49,26 @@ const expected = JSON.parse(fs.readFileSync(path.join(__dirname, 'samples/expect
   const auto = await page.evaluate(() => run('/__samples/01-clean-dark.jpg'));
   const manual = await page.evaluate((c) => run('/__samples/01-clean-dark.jpg', { corners: c }), [...auto.corners].reverse());
   const bad = await page.evaluate(() => run('/__samples/01-clean-dark.jpg', { corners: [{ x: 300, y: 300 }, { x: 700, y: 300 }, { x: 700, y: 900 }, { x: 300, y: 900 }] }));
-  const okManual = manual.ok && manual.cornersSource === 'manual' && JSON.stringify(manual.darkness) === JSON.stringify(auto.darkness);
+  const asLabels = (r) => JSON.stringify(Rules.classifySheet(r.darkness, Rules.DEFAULT_FILL));
+  const okManual = manual.ok && manual.cornersSource === 'manual' && asLabels(manual) === asLabels(auto); // snapping may move points a pixel, so compare answers, not raw numbers
   const okBad = !bad.ok && bad.reason === 'markers_mismatch' && !bad.darkness;
   console.log(okManual ? 'PASS' : 'FAIL', 'manual markers');
   console.log(okBad ? 'PASS' : 'FAIL', 'wrong manual markers rejected', bad.reason || '');
   failed += !okManual + !okBad;
+  // Sloppy hand placement: every point off by about 25 px in a different direction. Snapping should fix it.
+  const offsets = [[-26, -18], [22, -24], [25, 20], [-20, 27]];
+  for (const name of ['01-clean-dark', '06-tilted-20deg', '07-steep-angle-shadow', '03-rotated-90']) {
+    const base = await page.evaluate((u) => run(u), `/__samples/${name}.jpg`);
+    const sloppy = base.corners.map((c, i) => ({ x: c.x + offsets[i][0], y: c.y + offsets[i][1] }));
+    const withSnap = await page.evaluate(([u, c]) => run(u, { corners: c }), [`/__samples/${name}.jpg`, sloppy]);
+    const noSnap = await page.evaluate(([u, c]) => run(u, { corners: c, snap: false }), [`/__samples/${name}.jpg`, sloppy]);
+    const answers = (r) => (r.ok ? Rules.classifySheet(r.darkness, Rules.DEFAULT_FILL).map((d) => d.choice || d.status) : []);
+    const want = expected[name].expected;
+    const hit = (r) => answers(r).filter((a, i) => a === want[i]).length;
+    const okSnap = withSnap.ok && hit(withSnap) === 20 && withSnap.snapped === 4;
+    console.log(okSnap ? 'PASS' : 'FAIL', `sloppy markers ${name}: snapped ${hit(withSnap)}/20 (without snapping ${hit(noSnap)}/20)`);
+    failed += !okSnap;
+  }
   // Repeated jobs in one worker: a leak of one image per job would grow the heap.
   for (let i = 1; i <= 220; i++) {
     const r = await page.evaluate((n) => run(`/__samples/${n % 11 === 0 ? '09-missing-marker' : '01-clean-dark'}.jpg`), i);

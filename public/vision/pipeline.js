@@ -15,12 +15,18 @@
       cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
       let corners = options.corners || null;
       const source = corners ? 'manual' : 'auto';
+      let snapped = 0;
+      if (corners && options.snap !== false) { // hand-placed points rarely sit exactly on the squares
+        const refined = corners.map((p) => refineCorner(cv, gray, p, track));
+        snapped = refined.filter((r) => r.moved).length;
+        corners = refined.map(({ x, y }) => ({ x, y }));
+      }
       if (!corners) {
         const search = findMarkers(cv, gray, track);
         if (!search.corners) result = { ok: false, reason: 'markers_not_found', found: search.found };
         else corners = search.corners;
       }
-      if (!result) result = read(cv, L, gray, corners, source, track);
+      if (!result) { result = read(cv, L, gray, corners, source, track); result.snapped = snapped; }
     } finally {
       release(); // runs on success, rejection, and throws
     }
@@ -49,6 +55,46 @@
       area += a.x * b.y - b.x * a.y;
     }
     return Math.abs(area) / 2 > imageArea * 0.05;
+  }
+
+  // Moves a hand-placed point onto the centre of the biggest solid square-like shape near it.
+  function refineCorner(cv, gray, p, track) {
+    const side = Math.max(gray.rows, gray.cols), win = Math.round(0.05 * side);
+    const x0 = Math.max(0, Math.round(p.x) - win), y0 = Math.max(0, Math.round(p.y) - win);
+    const w = Math.min(gray.cols, Math.round(p.x) + win) - x0, h = Math.min(gray.rows, Math.round(p.y) + win) - y0;
+    if (w < 24 || h < 24) return { x: p.x, y: p.y, moved: false };
+    const roi = track(gray.roi(new cv.Rect(x0, y0, w, h)));
+    const bin = track(new cv.Mat());
+    cv.threshold(roi, bin, 0, 255, cv.THRESH_BINARY_INV + cv.THRESH_OTSU);
+    const contours = track(new cv.MatVector()), hierarchy = track(new cv.Mat());
+    cv.findContours(bin, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
+    let best = null;
+    const count = contours.size();
+    for (let i = 0; i < count; i++) {
+      const contour = contours.get(i);
+      let approx = null;
+      try {
+        approx = new cv.Mat();
+        cv.approxPolyDP(contour, approx, 0.04 * cv.arcLength(contour, true), true);
+        const area = Math.abs(cv.contourArea(approx));
+        if (approx.rows !== 4 || !cv.isContourConvex(approx)) continue;
+        const d = approx.data32S;
+        const pts = [0, 1, 2, 3].map((k) => ({ x: d[2 * k], y: d[2 * k + 1] }));
+        const sides = pts.map((q, k) => Math.hypot(q.x - pts[(k + 1) % 4].x, q.y - pts[(k + 1) % 4].y));
+        const mean = sides.reduce((t, v) => t + v, 0) / 4;
+        if (mean < 0.012 * side || mean > 0.12 * side || Math.min(...sides) / Math.max(...sides) < 0.6 || area / (mean * mean) < 0.75) continue;
+        const cx = pts.reduce((t, q) => t + q.x, 0) / 4, cy = pts.reduce((t, q) => t + q.y, 0) / 4;
+        const half = Math.max(1, Math.round(Math.min(...sides) / 4));
+        const centre = bin.roi(new cv.Rect(Math.max(0, Math.round(cx) - half), Math.max(0, Math.round(cy) - half), 2 * half, 2 * half));
+        const solid = cv.mean(centre)[0] > 230;
+        centre.delete();
+        if (solid && (!best || area > best.area)) best = { x: x0 + cx, y: y0 + cy, area };
+      } finally {
+        if (approx) approx.delete();
+        contour.delete();
+      }
+    }
+    return best ? { x: best.x, y: best.y, moved: true } : { x: p.x, y: p.y, moved: false };
   }
 
   function findMarkers(cv, gray, track) {

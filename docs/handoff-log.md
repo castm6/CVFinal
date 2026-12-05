@@ -30,3 +30,6 @@ The orchestrator ran as a **separate agent** and wrote `plan.md`, `contracts.md`
 | 6 | frontend-engineer | app, sheet, pages, `sw.js` | `tests/app.test.cjs` | working app |
 | 7 | netlify-deploy-expert | `netlify.toml`, `release.md` | TOML parses; **no deploy** | deploy steps |
 | 8 | qa-test-engineer | tests, `test-report.md` | see report; **not independent** | open items to the student |
+
+## 2026-12-04: fix after the first real photo
+Done by the main session alone (no separate agents), roles: opencv-js-expert and qa-test-engineer. See the update in test-report.md. Release note: `CACHE` in `public/sw.js` bumped to v2.

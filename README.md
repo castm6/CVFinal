@@ -2,7 +2,7 @@
 
 Photograph a multiple-choice answer sheet and get it graded in the browser, with OpenCV.js (OpenCV compiled to WebAssembly) in a Web Worker, IndexedDB storage, and offline support. It is a static site: no server code and no API keys, and photos never leave the device.
 
-**Status:** built and tested locally on computer-generated images. **Not yet deployed to Netlify or tested on real photos.**
+**Status:** deployed on Netlify. Tested on computer-generated images and one real phone photo (see [docs/test-report.md](docs/test-report.md)). On that photo the app could not find the markers on its own, so they had to be placed by hand, and grading was then fixed using that photo's readings. More real photos have not been tested.
 
 ## Use it
 1. Create an answer key (20 questions, A to D).
@@ -19,7 +19,7 @@ Only this app's sheet is supported.
 Import this repo into Netlify, leave the build command empty, and publish `public`. Details and checks: [docs/release.md](docs/release.md).
 
 ## Tests
-`python3 tests/make_samples.py`, `node tests/vision.test.cjs`, `node tests/app.test.cjs` (need Node, Playwright with Chromium, and Python with OpenCV). Results and limits: [docs/test-report.md](docs/test-report.md). On computer-generated samples, 160 of 160 answers matched after one fix. This is not accuracy on real photos.
+`python3 tests/make_samples.py`, `node tests/vision.test.cjs`, `node tests/app.test.cjs` (need Node, Playwright with Chromium, and Python with OpenCV). Results and limits: [docs/test-report.md](docs/test-report.md). On computer-generated samples, 160 of 160 answers matched after one fix. That is not accuracy on real photos.
 
 ## Who did what
 | Who | What |

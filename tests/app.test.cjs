@@ -123,7 +123,8 @@ async function step(name, fn) {
     });
     await page.click('#manualButton');
     await page.click('#gradeButton');
-    await waitText('#gradeMessage', /not on the four black squares/);
+    // With snapping, handles near the squares are pulled onto them, so either outcome is fine here; far-off handles are covered in vision.test.cjs.
+    await page.waitForFunction(() => !document.querySelector('#review').hidden || /not on the four black squares/.test(document.querySelector('#gradeMessage').textContent));
     // Order handles as the editor does: TL TR BR BL.
     for (let i = 0; i < 4; i++) {
       const handle = page.locator('.handle').nth(i);

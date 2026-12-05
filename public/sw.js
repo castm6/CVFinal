@@ -1,5 +1,5 @@
 // Offline support. Bump the version on every release that changes any file.
-const CACHE = 'bubble-grader-v1';
+const CACHE = 'bubble-grader-v2';
 const FILES = [
   './',
   'app.js',
