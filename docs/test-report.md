@@ -26,3 +26,10 @@ The student graded one printed sheet from a phone on the live Netlify site. **Au
 - **Fixes:** hand-placed points now snap to the nearest solid square; the unclear floor is the larger of 0.15 and the sheet's median reading plus 0.12.
 - **Checks after the fix:** `tests/real-photo.test.cjs` (readings measured from that photo's screenshot, so this is a regression check on one photo, not accuracy): 20 of 20 answered, none unclear; the old rule fails it. `tests/vision.test.cjs`: 160 of 160 as before, and 4 sloppy-placement cases (points about 25 px off) 20 of 20 with snapping. `tests/app.test.cjs` passed on two clean runs after an earlier overlapping run failed 3 checks.
 - **Still unknown:** why automatic marker finding failed on the real photo, whether the fix works on a new real photo, and how lighter pencil marks behave.
+
+
+## Update 2026-12-04, late: student's real-photo retests on the live site (new version)
+Reported by the student, with phone screenshots. Unconfirmed by an independent tester.
+- The same real printed sheet photographed again with changes: a row with two bubbles filled, a row left blank, and one lightly marked bubble. The app flagged the odd rows with a dashed box for review instead of grading them silently, and 18 to 20 of 20 was reached after review in the screenshots.
+- **Markers were still "placed by hand" in every screenshot.** Automatic marker finding has not worked on any real photo so far, and its cause is unknown.
+- Not tested: pencil of medium lightness, other lighting, other phones, the camera button, other browsers.

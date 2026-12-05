@@ -2,7 +2,7 @@
 
 Photograph a multiple-choice answer sheet and get it graded in the browser, with OpenCV.js (OpenCV compiled to WebAssembly) in a Web Worker, IndexedDB storage, and offline support. It is a static site: no server code and no API keys, and photos never leave the device.
 
-**Status:** deployed on Netlify. Tested on computer-generated images and one real phone photo (see [docs/test-report.md](docs/test-report.md)). On that photo the app could not find the markers on its own, so they had to be placed by hand, and grading was then fixed using that photo's readings. More real photos have not been tested.
+**Status:** deployed on Netlify. Tested on computer-generated images and one real phone photo (see [docs/test-report.md](docs/test-report.md)). On that photo the app could not find the markers on its own, so they had to be placed by hand, and grading was then fixed using that photo's readings. Later retests of that sheet (double mark, blank row, light mark) were flagged for review as intended, but automatic marker finding still did not work on real photos, so markers had to be placed by hand each time. Few real photos have been tested.
 
 ## Use it
 1. Create an answer key (20 questions, A to D).
