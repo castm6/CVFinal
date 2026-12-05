@@ -30,6 +30,6 @@ The student graded one printed sheet from a phone on the live Netlify site. **Au
 
 ## Update 2026-12-04, late: student's real-photo retests on the live site (new version)
 Reported by the student, with phone screenshots. Unconfirmed by an independent tester.
-- The same real printed sheet photographed again with changes: a row with two bubbles filled, a row left blank, and one lightly marked bubble. The app flagged the odd rows with a dashed box for review instead of grading them silently, and 18 to 20 of 20 was reached after review in the screenshots.
+- The same real printed sheet photographed again with changes: a row with two bubbles filled, a row left blank, and one lightly marked bubble. The student reports the double mark and blank row were handled correctly and the lightly marked bubble was read as a normal answer (not flagged). Exact review flags per row were not confirmed.
 - **Markers were still "placed by hand" in every screenshot.** Automatic marker finding has not worked on any real photo so far, and its cause is unknown.
 - Not tested: pencil of medium lightness, other lighting, other phones, the camera button, other browsers.
