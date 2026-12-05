@@ -33,3 +33,12 @@ Reported by the student, with phone screenshots. Unconfirmed by an independent t
 - The same real printed sheet photographed again with changes: a row with two bubbles filled, a row left blank, and one lightly marked bubble. The student reports the double mark and blank row were handled correctly and the lightly marked bubble was read as a normal answer (not flagged). Exact review flags per row were not confirmed.
 - **Markers were still "placed by hand" in every screenshot.** Automatic marker finding has not worked on any real photo so far, and its cause is unknown.
 - Not tested: pencil of medium lightness, other lighting, other phones, the camera button, other browsers.
+
+
+## Update 2026-12-04, 11:55 pm: why automatic markers failed on real photos, and the fix
+Found by running the real pipeline on three of the student's uploaded photos (three printed sheets).
+- **Cause:** the printed sheet had Netlify's "Powered by Netlify" badge on top of the bottom-right marker, so that marker was a short gray rectangle. The detector only accepted square-ish shapes (side ratio 0.6 or more), so it never found the fourth marker. In one photo, dark filled bubbles then looked as big as the shrunken marker and made the search give up.
+- **Fix:** accept side ratio 0.4 or more (the 4:1 orientation bar is still rejected), and if the normal pick is in doubt, choose the candidate nearest each photo corner. `read()` still checks the orientation bar and marker patches before any grade is shown.
+- **Result on those three photos:** markers found automatically, and the answers read match what is visible in the photos (including one double mark and one unclear row). Before the fix: 0 of 3 found automatically.
+- Regression: vision 160/160, 4 sloppy-placement cases, 220 repeated jobs flat heap, real-photo readings, and 20 end-to-end app checks all still pass. Service worker cache bumped to v3.
+- Not tested: the photos themselves are not in the repo, so this exact case has no automated test. Other phones, other printers, and printing without the badge.

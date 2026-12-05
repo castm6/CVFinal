@@ -119,7 +119,7 @@
         const d = approx.data32S;
         const pts = [0, 1, 2, 3].map((k) => ({ x: d[2 * k], y: d[2 * k + 1] }));
         const sides = pts.map((p, k) => Math.hypot(p.x - pts[(k + 1) % 4].x, p.y - pts[(k + 1) % 4].y));
-        if (Math.min(...sides) / Math.max(...sides) < 0.6) continue; // markers are square-ish
+        if (Math.min(...sides) / Math.max(...sides) < 0.4) continue; // markers are square-ish; 0.4 still lets in a marker partly covered by a printed badge, and still rejects the 4:1 orientation bar
         const x = pts.reduce((s, p) => s + p.x, 0) / 4, y = pts.reduce((s, p) => s + p.y, 0) / 4;
         const half = Math.max(1, Math.round(Math.min(...sides) / 4));
         const centre = binary.roi(new cv.Rect(Math.round(x) - half, Math.round(y) - half, 2 * half, 2 * half));
@@ -138,10 +138,19 @@
     const found = unique.map(({ x, y }) => ({ x, y }));
     if (unique.length < 4) return { found, corners: null };
     const top = unique.slice(0, 4);
-    // If in doubt, give up: uneven sizes, or a fifth square about as big as the fourth.
-    if (top[0].area > top[3].area * 6) return { found, corners: null };
-    if (unique[4] && unique[4].area > top[3].area * 0.6) return { found, corners: null };
-    const corners = orderClockwise(top.map(({ x, y }) => ({ x, y })));
+    // If in doubt, try the fallback below: uneven sizes, or a fifth square about as big as the fourth.
+    const inDoubt = top[0].area > top[3].area * 6 || (unique[4] && unique[4].area > top[3].area * 0.6);
+    if (!inDoubt) {
+      const corners = orderClockwise(top.map(({ x, y }) => ({ x, y })));
+      return { found, corners: isUsableQuad(corners, imageArea) ? corners : null };
+    }
+    // Fallback: a marker can be shrunk by something printed over it (a badge), so a dark filled bubble looks
+    // as big as it. Take the candidate nearest each corner of the photo instead. read() still checks the
+    // orientation bar and marker patches, so a wrong pick is rejected rather than graded.
+    const imageCorners = [{ x: 0, y: 0 }, { x: gray.cols, y: 0 }, { x: gray.cols, y: gray.rows }, { x: 0, y: gray.rows }];
+    const picked = imageCorners.map((c) => unique.reduce((best, u) => (Math.hypot(u.x - c.x, u.y - c.y) < Math.hypot(best.x - c.x, best.y - c.y) ? u : best)));
+    if (new Set(picked).size < 4) return { found, corners: null };
+    const corners = orderClockwise(picked.map(({ x, y }) => ({ x, y })));
     return { found, corners: isUsableQuad(corners, imageArea) ? corners : null };
   }
 
