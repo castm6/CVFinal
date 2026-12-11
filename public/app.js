@@ -63,7 +63,15 @@ addEventListener('hashchange', () => showView(true));
 
 // ---------- Photo input ----------
 const editor = createMarkerEditor($('photo'), $('handles'), () => {});
-const stopCamera = setupCamera((canvas) => { state.batchItem = null; usePhoto(canvas); });
+let cameraShots = 0;
+const stopCamera = setupCamera((canvas, several) => {
+  if (!several) { state.batchItem = null; usePhoto(canvas); return; }
+  // "Take several photos": each frame becomes a file in the batch, and the camera stays open.
+  canvas.toBlob((blob) => {
+    if (!blob) return say('inputMessage', 'That photo could not be saved. Try again.');
+    addToBatch([new File([blob], `Camera photo ${++cameraShots}.jpg`, { type: 'image/jpeg' })], { focus: false });
+  }, 'image/jpeg', 0.92);
+});
 
 function clearReview() {
   state.generation++;
@@ -383,13 +391,13 @@ function makeItem(file) {
   return item;
 }
 
-function addToBatch(files) {
+function addToBatch(files, { focus = true } = {}) {
   const take = files.slice(0, Math.max(0, MAX_BATCH - batch.items.length));
   take.forEach((file) => batch.items.push(makeItem(file)));
   batch.dirty = true;
   say('batchMessage', take.length < files.length ? `A batch holds up to ${MAX_BATCH} sheets, so ${plural(files.length - take.length, 'photo')} were left out. Grade and save this batch, then add the rest.` : '', 'bad');
   renderBatch();
-  $('batchTitle').focus();
+  if (focus) $('batchTitle').focus();
 }
 
 // Score and review list for one graded sheet, worked out from its stored darkness (no vision work).

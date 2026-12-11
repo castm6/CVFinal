@@ -162,6 +162,20 @@ async function step(name, fn) {
     await page.click('#gradeButton');
     await waitText('#gradeMessage', /black squares/);
   });
+  await step('webcam: take several photos, they join the batch, Done releases the camera', async () => {
+    await page.goto(site.url + '/index.html?test=1#grade');
+    await waitText('#engine', /Grader ready/);
+    await page.click('#cameraManyButton');
+    await page.waitForFunction(() => !document.querySelector('#snap').disabled);
+    await page.evaluate(() => { window.__track = document.querySelector('#video').srcObject.getTracks()[0]; });
+    for (let i = 1; i <= 3; i++) { await page.click('#snap'); await waitText('#cameraCount', new RegExp(`${i} photo`)); }
+    assert.strictEqual(await page.evaluate(() => window.__track.readyState), 'live', 'camera should stay open between photos');
+    await page.waitForFunction(() => document.querySelectorAll('#batchList > li').length === 3);
+    assert.match(await page.locator('#batchList > li input').first().inputValue(), /Camera photo 1/);
+    await page.click('#cameraDone');
+    assert.strictEqual(await page.evaluate(() => window.__track.readyState), 'ended');
+    assert(await page.isHidden('#camera'));
+  });
   await step('printable sheet, filled and distorted, grades correctly (layout drift check)', async () => {
     const sheet = await context.newPage();
     await sheet.setViewportSize({ width: 900, height: 1300 });

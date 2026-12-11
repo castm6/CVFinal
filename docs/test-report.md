@@ -49,3 +49,5 @@ Found by running the real pipeline on three of the student's uploaded photos (th
 - Automated check (tests/app.test.cjs, "batch" step): four sample photos are graded together (2 ready, 1 needs review, 1 unreadable), the ready ones are saved in one tap, the flagged one is reviewed and saved with its name prefilled from the file name, and a single extra photo joins the batch. All 21 end-to-end steps pass, and a phone-width screenshot shows no sideways scroll.
 - A bug found while building it: a helper was declared too low in app.js, which broke the single-photo flow at startup. The existing tests caught it; fixed before release.
 - Not tested: batches of many real phone photos, selecting several photos in a real phone's photo picker, memory on a low-end phone with 60 large photos, and the live site after deploy.
+
+- Camera "Take several photos" mode: the camera stays open, each shot joins the batch, Done releases it. Checked with Chromium's fake camera (three shots, track still live between shots, ended after Done); all 22 end-to-end steps pass. Not tested on a real phone camera.

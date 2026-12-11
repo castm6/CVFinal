@@ -28,10 +28,11 @@
         <input id="fileInput" type="file" accept="image/*" multiple hidden>
         <button id="fileButton" type="button">Upload photos</button>
         <button id="cameraButton" type="button">Use camera</button>
+        <button id="cameraManyButton" type="button">Take several photos</button>
       </div>
       <div id="camera" hidden>
         <div class="stage"><video id="video" playsinline muted aria-label="Camera preview"></video></div>
-        <div class="row"><button id="snap" class="primary" disabled>Take photo</button><button id="cameraCancel">Cancel</button></div>
+        <div class="row"><button id="snap" class="primary" disabled>Take photo</button><button id="cameraDone" hidden>Done</button><button id="cameraCancel">Cancel</button><span id="cameraCount" class="muted" role="status"></span></div>
       </div>
       <p id="inputMessage" class="message bad" role="alert"></p>
       <div id="photoArea" hidden>
