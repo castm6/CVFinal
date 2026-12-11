@@ -233,6 +233,40 @@ async function step(name, fn) {
       await waitText('#resultList', /Keyboard User/);
     } finally { await context.setOffline(false); site = await serve(port); }
   });
+  await step('batch: pick several photos, grade all, save the ready ones, review a flagged one', async () => {
+    await page.goto(site.url + '/index.html?test=1#grade');
+    await waitText('#engine', /Grader ready/);
+    await page.setInputFiles('#fileInput', ['01-clean-dark', '06-tilted-20deg', '02-blank-double-unclear', '13-blank-page'].map(sample));
+    await page.waitForSelector('#batch:not([hidden])');
+    assert.strictEqual(await page.locator('#batchList > li').count(), 4);
+    assert(await page.isHidden('#photoArea'), 'several photos should not open the single-photo editor');
+    assert.match(await text('#batchGrade'), /Grade 4 sheets/);
+    await page.click('#batchGrade');
+    await waitText('#batchSummary', /2 ready to save, 1 need a look, 1 could not be read/);
+    const rows = await page.$$eval('#batchList > li', (li) => li.map((n) => n.querySelector('.state').textContent));
+    assert(/^\d+ \/ 20$/.test(rows[0]) && /^\d+ \/ 20$/.test(rows[1]), rows.join(' | '));
+    assert(/Needs a look: 1 unclear/.test(rows[2]) && /four black squares/.test(rows[3]), rows.join(' | '));
+    await page.click('#batchSave');
+    await waitText('#batchMessage', /Saved 2 sheets\. 1 sheet still need a look/);
+    await waitText('#batchSummary', /2 saved/);
+    // Review the flagged sheet in the normal review screen: the name is prefilled from the file name.
+    await page.click('#batchList > li:nth-child(3) button:has-text("Review")');
+    await page.waitForSelector('#review:not([hidden])');
+    assert.strictEqual(await page.inputValue('#studentName'), '02-blank-double-unclear');
+    await page.selectOption('select[data-question="11"]', 'A');
+    await page.click('#saveButton');
+    await waitText('#saveMessage', /Saved 02-blank-double-unclear/);
+    await waitText('#batchSummary', /3 saved/);
+    // A single extra photo goes into the batch too.
+    await page.setInputFiles('#fileInput', sample('03-rotated-90'));
+    await waitText('#batchSummary', /5 sheets/);
+    await page.click('#batchGrade');
+    await waitText('#batchSummary', /1 ready to save/);
+    await page.click('nav a[href="#results"]');
+    await page.waitForFunction(() => document.querySelectorAll('#resultList > li').length >= 4);
+    await waitText('#resultList', /01-clean-dark/);
+    return 'saved 3 of 5, 1 unreadable';
+  });
   await step('delete one result; Reset app data: cancel keeps, confirm erases', async () => {
     await page.goto(site.url + '/index.html#results');
     await page.click('button[aria-label="Delete result for Keyboard User"]');

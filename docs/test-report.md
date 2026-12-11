@@ -42,3 +42,10 @@ Found by running the real pipeline on three of the student's uploaded photos (th
 - **Result on those three photos:** markers found automatically, and the answers read match what is visible in the photos (including one double mark and one unclear row). Before the fix: 0 of 3 found automatically.
 - Regression: vision 160/160, 4 sloppy-placement cases, 220 repeated jobs flat heap, real-photo readings, and 20 end-to-end app checks all still pass. Service worker cache bumped to v3.
 - Not tested: the photos themselves are not in the repo, so this exact case has no automated test. Other phones, other printers, and printing without the badge.
+
+
+## Update 2026-12-11: batch grading
+- New: select several photos at once; grade all against one key; save all that need no review; open any flagged or unreadable sheet in the normal review screen. Photos are decoded one at a time and only the file is kept, so memory stays flat; a batch holds up to 60 sheets.
+- Automated check (tests/app.test.cjs, "batch" step): four sample photos are graded together (2 ready, 1 needs review, 1 unreadable), the ready ones are saved in one tap, the flagged one is reviewed and saved with its name prefilled from the file name, and a single extra photo joins the batch. All 21 end-to-end steps pass, and a phone-width screenshot shows no sideways scroll.
+- A bug found while building it: a helper was declared too low in app.js, which broke the single-photo flow at startup. The existing tests caught it; fixed before release.
+- Not tested: batches of many real phone photos, selecting several photos in a real phone's photo picker, memory on a low-end phone with 60 large photos, and the live site after deploy.

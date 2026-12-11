@@ -36,6 +36,9 @@ fieldset { border:0; padding:0; margin:0; display:flex; gap:4px; align-items:cen
 legend { float:left; width:2.4em; padding:0; }
 fieldset label { display:inline-flex; align-items:center; gap:3px; min-height:44px; padding:0 6px; }
 .list { list-style:none; padding:0; } .list li { border-top:1px solid var(--line); padding:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.batchrow input[type=text] { flex:1 1 150px; min-width:0; }
+.batchrow .state { flex:1 1 150px; }
+.batchrow .state.review { color:var(--warn); font-weight:600; } .batchrow .state.bad { color:var(--danger); } .batchrow .state.good { color:var(--good); }
 .list img { max-width:100%; border:1px solid var(--line); }
 dialog { border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--text); max-width:min(92vw,420px); }
 dialog::backdrop { background:rgba(0,0,0,.45); }

@@ -7,7 +7,7 @@ Photograph a multiple-choice answer sheet and get it graded in the browser, with
 ## Use it
 1. Create an answer key (20 questions, A to D).
 2. Print the answer sheet at 100% on US Letter and fill it in.
-3. Upload a photo or use the camera, then grade.
+3. Upload a photo or use the camera, then grade. To grade a whole class, pick several photos at once (or use "Add more photos"): the app grades them all against the chosen key, saves every clean one with one tap, and lets you review the unclear or unreadable ones one by one. A batch holds up to 60 sheets.
 4. Review flagged answers, enter a name and save. Export scores as CSV or JSON.
 
 Only this app's sheet is supported.

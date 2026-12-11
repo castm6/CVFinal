@@ -22,11 +22,11 @@
     <div class="card">
       <h2>1. Choose an answer key</h2>
       <div class="row"><label for="keySelect">Answer key</label><select id="keySelect"></select><a href="#keys">Create or edit keys</a></div>
-      <h2>2. Add a photo</h2>
-      <p class="muted">Show all four black squares. The photo stays on this device.</p>
+      <h2>2. Add photos</h2>
+      <p class="muted">Show all four black squares. Pick several photos at once to grade a whole class. Photos stay on this device.</p>
       <div class="row">
-        <input id="fileInput" type="file" accept="image/*" hidden>
-        <button id="fileButton" type="button">Upload photo</button>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden>
+        <button id="fileButton" type="button">Upload photos</button>
         <button id="cameraButton" type="button">Use camera</button>
       </div>
       <div id="camera" hidden>
@@ -44,6 +44,20 @@
         </div>
         <p id="gradeMessage" class="message" role="status"></p>
       </div>
+    </div>
+
+    <div id="batch" class="card" hidden>
+      <h2 id="batchTitle" tabindex="-1">Batch of sheets</h2>
+      <p id="batchSummary" class="muted" role="status"></p>
+      <div class="row">
+        <button id="batchGrade" class="primary" type="button">Grade all</button>
+        <button id="batchStop" type="button" hidden>Stop</button>
+        <button id="batchSave" type="button">Save all ready</button>
+        <button id="batchAdd" type="button">Add more photos</button>
+        <button id="batchClear" class="danger" type="button">Clear batch</button>
+      </div>
+      <p id="batchMessage" class="message" role="status"></p>
+      <ul id="batchList" class="list"></ul>
     </div>
 
     <div id="review" class="card" hidden>

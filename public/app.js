@@ -7,7 +7,18 @@ import { setupCamera } from './ui/camera.js';
 
 const Rules = window.ClassifyRules, Layout = window.SheetLayout;
 const MAX_SIDE = 2500;
-const state = { keys: [], image: null, result: null, key: null, corrections: {}, fill: Rules.DEFAULT_FILL, sheetImage: null, generation: 0, saved: false, urls: [] };
+const state = { keys: [], image: null, result: null, key: null, corrections: {}, fill: Rules.DEFAULT_FILL, sheetImage: null, generation: 0, saved: false, urls: [], batchItem: null };
+const batch = { items: [], running: false, stop: false, dirty: false }; // a pile of sheets graded one after another
+const MAX_BATCH = 60;
+const BATCH_FAILS = {
+  markers_not_found: 'Could not find the four black squares',
+  markers_mismatch: 'The markers did not line up',
+  orientation_failed: 'Could not tell which way up it is',
+  unreadable: 'Could not open this as a photo',
+};
+const selectedKey = () => state.keys.find((k) => String(k.id) === $('keySelect').value) || null;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 let db = null;
 
 const DB_TEXT = {
@@ -36,7 +47,8 @@ $('engineRetry').addEventListener('click', () => client.retry());
 if (new URLSearchParams(location.search).get('test') === '1') window.__test = { client };
 
 function updateGradeButton() {
-  $('gradeButton').disabled = !(client.state === 'ready' && state.image && $('keySelect').value);
+  $('gradeButton').disabled = !(client.state === 'ready' && state.image && $('keySelect').value) || batch.running;
+  renderBatch();
 }
 
 // ---------- Views ----------
@@ -51,7 +63,7 @@ addEventListener('hashchange', () => showView(true));
 
 // ---------- Photo input ----------
 const editor = createMarkerEditor($('photo'), $('handles'), () => {});
-const stopCamera = setupCamera((canvas) => usePhoto(canvas));
+const stopCamera = setupCamera((canvas) => { state.batchItem = null; usePhoto(canvas); });
 
 function clearReview() {
   state.generation++;
@@ -80,12 +92,15 @@ function setManual(on) {
 }
 $('fileButton').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', async () => {
-  const file = $('fileInput').files[0];
+  const files = [...$('fileInput').files];
   $('fileInput').value = '';
-  if (!file) return;
+  if (!files.length) return;
   stopCamera();
+  // Several photos, or a batch already started: they go into the batch. One photo on its own works as before.
+  if (files.length > 1 || batch.items.length) { addToBatch(files); return; }
   try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const bitmap = await createImageBitmap(files[0], { imageOrientation: 'from-image' });
+    state.batchItem = null;
     usePhoto(bitmap);
     bitmap.close();
   } catch {
@@ -121,7 +136,7 @@ $('gradeButton').addEventListener('click', async () => {
     state.sheetImage = new ImageData(new Uint8ClampedArray(result.sheet.buffer), result.sheet.width, result.sheet.height);
     say('gradeMessage', '');
     $('review').hidden = false;
-    $('studentName').value = '';
+    $('studentName').value = state.batchItem ? state.batchItem.name : '';
     renderReview();
     $('reviewTitle').focus();
   } catch (err) {
@@ -203,6 +218,7 @@ function setFill(value, persist) {
   $('thresholdValue').textContent = `${Math.round(state.fill * 100)}%`;
   if (persist && db) db.setSetting('fillThreshold', state.fill).catch((e) => say('appMessage', dbText(e)));
   if (state.result) renderReview(); // re-grades from stored darkness; no vision work
+  renderBatch();
 }
 slider.addEventListener('input', () => setFill(slider.value, false));
 slider.addEventListener('change', () => setFill(slider.value, true));
@@ -228,6 +244,7 @@ $('saveButton').addEventListener('click', async () => {
       ms: state.result.processMs, cornersSource: state.result.cornersSource, original, sheet });
     if (mine !== state.generation) return;
     state.saved = true;
+    if (state.batchItem) { Object.assign(state.batchItem, { name, saved: { score: now.score, total: now.total } }); state.batchItem.ui.name.value = name; renderBatch(); }
     say('saveMessage', `Saved ${name}: ${now.score} / ${now.total}.`, 'good');
     db.requestPersistence().catch(() => {});
   } catch (err) {
@@ -255,7 +272,7 @@ async function refreshKeys() {
   }) : [el('li', { textContent: 'No answer keys yet.' })]));
   updateGradeButton();
 }
-$('keySelect').addEventListener('change', () => { clearReview(); updateGradeButton(); });
+$('keySelect').addEventListener('change', () => { clearReview(); updateGradeButton(); }); // updateGradeButton also refreshes the batch scores
 $('keyGrid').replaceChildren(...Array.from({ length: Layout.questions }, (_, q) => el('fieldset', {}, el('legend', { textContent: `${q + 1}.` }),
   ...Layout.choices.map((c) => el('label', {}, el('input', { type: 'radio', name: `q${q}`, value: c }), c)))));
 function openKeyForm(key) {
@@ -332,6 +349,190 @@ $('resetButton').addEventListener('click', async () => {
     await refreshKeys();
     await renderResults();
   } catch (e) { say('appMessage', dbText(e)); }
+});
+
+// ---------- Batch: many sheets, one answer key ----------
+// Decode a file and shrink it the same way a single photo is shrunk. Nothing is kept: big photos would fill memory.
+async function decodeFile(file) {
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  try {
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = el('canvas', { width: Math.round(bitmap.width * scale), height: Math.round(bitmap.height * scale) });
+    const g = canvas.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return g.getImageData(0, 0, canvas.width, canvas.height);
+  } finally { bitmap.close(); }
+}
+
+function makeItem(file) {
+  const base = file.name.replace(/\.[^.]*$/, '').slice(0, 80) || 'Sheet';
+  const item = { file, name: base, status: 'waiting', reason: '', note: '', result: null, saved: null };
+  const name = el('input', { type: 'text', value: base, maxLength: 80, autocomplete: 'off', ariaLabel: `Name for ${file.name}` });
+  name.addEventListener('input', () => { item.name = name.value; renderBatch(); });
+  const status = el('span', { className: 'state' });
+  const open = el('button', { type: 'button' });
+  open.addEventListener('click', () => openBatchItem(item));
+  const remove = el('button', { type: 'button', textContent: 'Remove', className: 'danger', ariaLabel: `Remove ${file.name} from the batch` });
+  remove.addEventListener('click', () => {
+    if (batch.running) return;
+    batch.items.splice(batch.items.indexOf(item), 1);
+    if (state.batchItem === item) state.batchItem = null;
+    batch.dirty = true; renderBatch();
+  });
+  item.ui = { name, status, open, remove, li: el('li', { className: 'batchrow' }, name, status, el('span', {}, open, ' ', remove)) };
+  return item;
+}
+
+function addToBatch(files) {
+  const take = files.slice(0, Math.max(0, MAX_BATCH - batch.items.length));
+  take.forEach((file) => batch.items.push(makeItem(file)));
+  batch.dirty = true;
+  say('batchMessage', take.length < files.length ? `A batch holds up to ${MAX_BATCH} sheets, so ${plural(files.length - take.length, 'photo')} were left out. Grade and save this batch, then add the rest.` : '', 'bad');
+  renderBatch();
+  $('batchTitle').focus();
+}
+
+// Score and review list for one graded sheet, worked out from its stored darkness (no vision work).
+function infoFor(item) {
+  const key = selectedKey();
+  if (!item.result || !key) return null;
+  const detected = Rules.classifySheet(item.result.darkness, state.fill);
+  return { detected, key, review: Rules.needsReview(detected, {}), ...Rules.scoreSheet(Rules.finalAnswers(detected, {}), key.answers) };
+}
+
+function describe(item) {
+  if (item.saved) return { kind: 'saved', text: `Saved: ${item.saved.score} / ${item.saved.total}`, action: 'View' };
+  if (item.status === 'reading') return { kind: 'reading', text: 'Reading…', action: null };
+  if (item.status === 'failed') return { kind: 'failed', text: `${BATCH_FAILS[item.reason] || 'Could not read this sheet'}`, action: item.reason === 'unreadable' ? null : 'Fix by hand' };
+  if (item.status === 'graded') {
+    const info = infoFor(item);
+    if (!info) return { kind: 'ready', text: 'Graded. Choose an answer key to see the score.', action: 'Review' };
+    if (info.review.length) return { kind: 'review', text: `Needs a look: ${plural(info.review.length, 'unclear answer')}`, action: 'Review' };
+    return { kind: 'ready', text: `${info.score} / ${info.total}`, action: 'Review' };
+  }
+  return { kind: 'waiting', text: item.note || 'Waiting', action: null };
+}
+
+function renderBatch() {
+  const items = batch.items;
+  $('batch').hidden = items.length === 0;
+  if (batch.dirty) { $('batchList').replaceChildren(...items.map((i) => i.ui.li)); batch.dirty = false; }
+  const count = { waiting: 0, ready: 0, review: 0, failed: 0, saved: 0, unnamed: 0 };
+  for (const item of items) {
+    const d = describe(item);
+    count[d.kind] = (count[d.kind] || 0) + 1;
+    if (d.kind === 'ready' && !item.name.trim()) count.unnamed++;
+    item.ui.status.textContent = d.text;
+    item.ui.status.className = `state ${d.kind === 'review' ? 'review' : d.kind === 'failed' ? 'bad' : d.kind === 'saved' ? 'good' : ''}`;
+    item.ui.open.hidden = !d.action;
+    if (d.action) { item.ui.open.textContent = d.action; item.ui.open.ariaLabel = `${d.action}: ${item.file.name}`; }
+    item.ui.open.disabled = batch.running;
+    item.ui.remove.disabled = batch.running;
+  }
+  const parts = [];
+  if (count.ready) parts.push(`${count.ready} ready to save`);
+  if (count.review) parts.push(`${count.review} need a look`);
+  if (count.failed) parts.push(`${count.failed} could not be read`);
+  if (count.saved) parts.push(`${count.saved} saved`);
+  if (count.waiting) parts.push(`${count.waiting} waiting`);
+  $('batchSummary').textContent = `${plural(items.length, 'sheet')}${parts.length ? ': ' + parts.join(', ') : ''}.${selectedKey() ? ` Answer key: ${selectedKey().name}.` : ' Choose an answer key above.'}`;
+  const waiting = count.waiting || 0;
+  $('batchGrade').textContent = waiting ? `Grade ${plural(waiting, 'sheet')}` : 'Grade all';
+  $('batchGrade').disabled = batch.running || client.state !== 'ready' || !selectedKey() || !waiting;
+  $('batchStop').hidden = !batch.running;
+  $('batchSave').textContent = count.ready ? `Save ${count.ready} ready` : 'Save all ready';
+  $('batchSave').disabled = batch.running || !db || !count.ready;
+  $('batchAdd').disabled = batch.running;
+  $('batchClear').disabled = batch.running;
+}
+
+async function gradeAll() {
+  if (batch.running || !selectedKey()) return;
+  batch.running = true; batch.stop = false;
+  say('batchMessage', '');
+  updateGradeButton();
+  try {
+    for (const item of batch.items.filter((i) => i.status === 'waiting')) {
+      if (batch.stop) break;
+      item.status = 'reading'; item.note = '';
+      renderBatch();
+      let image = null;
+      try { image = await decodeFile(item.file); } catch { item.status = 'failed'; item.reason = 'unreadable'; renderBatch(); continue; }
+      try {
+        await client.whenReady();
+        const r = await client.grade(image, {});
+        if (!batch.items.includes(item)) continue;
+        if (r.ok) {
+          const sheet = new ImageData(new Uint8ClampedArray(r.sheet.buffer), r.sheet.width, r.sheet.height);
+          item.result = { darkness: r.darkness, cornersSource: r.cornersSource, processMs: r.processMs, sheetBlob: await toBlob(sheet, 'image/png') };
+          item.status = 'graded';
+        } else { item.status = 'failed'; item.reason = r.reason; }
+      } catch (err) {
+        item.status = 'waiting';
+        item.note = err.code === 'job_timeout' ? 'Took too long, so the grader restarted. Grade again.' : 'Something went wrong. Grade again.';
+      }
+      renderBatch();
+    }
+  } finally {
+    batch.running = false;
+    updateGradeButton();
+  }
+}
+
+// Open one sheet in the normal review screen above, to fix markers or unclear answers by hand.
+async function openBatchItem(item) {
+  if (batch.running) return;
+  if (item.saved) { location.hash = 'results'; return; }
+  try {
+    const bitmap = await createImageBitmap(item.file, { imageOrientation: 'from-image' });
+    usePhoto(bitmap);
+    bitmap.close();
+  } catch { say('batchMessage', 'That file could not be opened as a photo.'); return; }
+  state.batchItem = item;
+  $('photoArea').scrollIntoView({ block: 'start' });
+  if (item.status === 'failed') { setManual(true); say('gradeMessage', REJECTED[item.reason] || ''); }
+  else if (!$('gradeButton').disabled) $('gradeButton').click();
+}
+
+async function saveAllReady() {
+  const key = selectedKey();
+  if (!key || !db || batch.running) return;
+  batch.running = true;
+  updateGradeButton();
+  let saved = 0, review = 0, unnamed = 0, problem = '';
+  try {
+    for (const item of [...batch.items]) {
+      const info = item.status === 'graded' && !item.saved ? infoFor(item) : null;
+      if (!info) continue;
+      if (info.review.length) { review++; continue; }
+      const name = item.name.trim();
+      if (!name) { unnamed++; continue; }
+      const original = await toBlob(await decodeFile(item.file), 'image/jpeg');
+      await db.saveResult({ keyId: key.id, keySnapshot: { name: key.name, answers: [...key.answers] }, studentName: name, createdAt: Date.now(),
+        detected: info.detected, corrections: {}, darkness: item.result.darkness, threshold: state.fill, score: info.score, total: info.total,
+        ms: item.result.processMs, cornersSource: item.result.cornersSource, original, sheet: item.result.sheetBlob });
+      item.saved = { score: info.score, total: info.total };
+      saved++;
+      renderBatch();
+    }
+  } catch (err) { problem = dbText(err); }
+  batch.running = false;
+  if (saved) db.requestPersistence().catch(() => {});
+  const notes = [saved ? `Saved ${plural(saved, 'sheet')}.` : '', review ? `${plural(review, 'sheet')} still need a look (use Review).` : '', unnamed ? `${plural(unnamed, 'sheet')} have no name.` : '', problem ? `${problem} Saved before that: ${saved}.` : ''].filter(Boolean);
+  say('batchMessage', notes.join(' ') || 'Nothing to save yet.', problem || review || unnamed ? 'bad' : 'good');
+  updateGradeButton();
+}
+
+$('batchGrade').addEventListener('click', gradeAll);
+$('batchStop').addEventListener('click', () => { batch.stop = true; $('batchStop').disabled = true; });
+$('batchSave').addEventListener('click', saveAllReady);
+$('batchAdd').addEventListener('click', () => $('fileInput').click());
+$('batchClear').addEventListener('click', async () => {
+  const unsaved = batch.items.filter((i) => !i.saved && i.status === 'graded').length;
+  if (unsaved && !await confirmAction('Clear this batch?', `${plural(unsaved, 'graded sheet')} have not been saved. Clearing removes them from this list. Saved results are not affected.`, 'Clear')) return;
+  batch.items.length = 0; batch.dirty = true; state.batchItem = null;
+  say('batchMessage', '');
+  renderBatch();
 });
 
 // ---------- Start ----------
